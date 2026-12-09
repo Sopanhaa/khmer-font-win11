@@ -1,0 +1,1366 @@
+{
+  "schemaVersion": 1,
+  "unicodeVersion": "16.0.0",
+  "source": "Python standard library unicodedata (Unicode Character Database)",
+  "counts": {
+    "total": 150,
+    "khmerBlock": 114,
+    "khmerSymbols": 32,
+    "auxiliary": 4,
+    "required": 78,
+    "recommended": 25,
+    "optional": 47
+  },
+  "codepoints": [
+    {
+      "codepoint": 6016,
+      "hex": "U+1780",
+      "name": "KHMER LETTER KA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6017,
+      "hex": "U+1781",
+      "name": "KHMER LETTER KHA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6018,
+      "hex": "U+1782",
+      "name": "KHMER LETTER KO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6019,
+      "hex": "U+1783",
+      "name": "KHMER LETTER KHO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6020,
+      "hex": "U+1784",
+      "name": "KHMER LETTER NGO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6021,
+      "hex": "U+1785",
+      "name": "KHMER LETTER CA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6022,
+      "hex": "U+1786",
+      "name": "KHMER LETTER CHA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6023,
+      "hex": "U+1787",
+      "name": "KHMER LETTER CO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6024,
+      "hex": "U+1788",
+      "name": "KHMER LETTER CHO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6025,
+      "hex": "U+1789",
+      "name": "KHMER LETTER NYO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6026,
+      "hex": "U+178A",
+      "name": "KHMER LETTER DA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6027,
+      "hex": "U+178B",
+      "name": "KHMER LETTER TTHA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6028,
+      "hex": "U+178C",
+      "name": "KHMER LETTER DO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6029,
+      "hex": "U+178D",
+      "name": "KHMER LETTER TTHO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6030,
+      "hex": "U+178E",
+      "name": "KHMER LETTER NNO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6031,
+      "hex": "U+178F",
+      "name": "KHMER LETTER TA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6032,
+      "hex": "U+1790",
+      "name": "KHMER LETTER THA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6033,
+      "hex": "U+1791",
+      "name": "KHMER LETTER TO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6034,
+      "hex": "U+1792",
+      "name": "KHMER LETTER THO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6035,
+      "hex": "U+1793",
+      "name": "KHMER LETTER NO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6036,
+      "hex": "U+1794",
+      "name": "KHMER LETTER BA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6037,
+      "hex": "U+1795",
+      "name": "KHMER LETTER PHA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6038,
+      "hex": "U+1796",
+      "name": "KHMER LETTER PO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6039,
+      "hex": "U+1797",
+      "name": "KHMER LETTER PHO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6040,
+      "hex": "U+1798",
+      "name": "KHMER LETTER MO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6041,
+      "hex": "U+1799",
+      "name": "KHMER LETTER YO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6042,
+      "hex": "U+179A",
+      "name": "KHMER LETTER RO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6043,
+      "hex": "U+179B",
+      "name": "KHMER LETTER LO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6044,
+      "hex": "U+179C",
+      "name": "KHMER LETTER VO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6045,
+      "hex": "U+179D",
+      "name": "KHMER LETTER SHA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6046,
+      "hex": "U+179E",
+      "name": "KHMER LETTER SSO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6047,
+      "hex": "U+179F",
+      "name": "KHMER LETTER SA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6048,
+      "hex": "U+17A0",
+      "name": "KHMER LETTER HA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6049,
+      "hex": "U+17A1",
+      "name": "KHMER LETTER LA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6050,
+      "hex": "U+17A2",
+      "name": "KHMER LETTER QA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "consonants",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6051,
+      "hex": "U+17A3",
+      "name": "KHMER INDEPENDENT VOWEL QAQ",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "deprecated_independent_vowels",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6052,
+      "hex": "U+17A4",
+      "name": "KHMER INDEPENDENT VOWEL QAA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "deprecated_independent_vowels",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6053,
+      "hex": "U+17A5",
+      "name": "KHMER INDEPENDENT VOWEL QI",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6054,
+      "hex": "U+17A6",
+      "name": "KHMER INDEPENDENT VOWEL QII",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6055,
+      "hex": "U+17A7",
+      "name": "KHMER INDEPENDENT VOWEL QU",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6056,
+      "hex": "U+17A8",
+      "name": "KHMER INDEPENDENT VOWEL QUK",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6057,
+      "hex": "U+17A9",
+      "name": "KHMER INDEPENDENT VOWEL QUU",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6058,
+      "hex": "U+17AA",
+      "name": "KHMER INDEPENDENT VOWEL QUUV",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6059,
+      "hex": "U+17AB",
+      "name": "KHMER INDEPENDENT VOWEL RY",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6060,
+      "hex": "U+17AC",
+      "name": "KHMER INDEPENDENT VOWEL RYY",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6061,
+      "hex": "U+17AD",
+      "name": "KHMER INDEPENDENT VOWEL LY",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6062,
+      "hex": "U+17AE",
+      "name": "KHMER INDEPENDENT VOWEL LYY",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6063,
+      "hex": "U+17AF",
+      "name": "KHMER INDEPENDENT VOWEL QE",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6064,
+      "hex": "U+17B0",
+      "name": "KHMER INDEPENDENT VOWEL QAI",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6065,
+      "hex": "U+17B1",
+      "name": "KHMER INDEPENDENT VOWEL QOO TYPE ONE",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6066,
+      "hex": "U+17B2",
+      "name": "KHMER INDEPENDENT VOWEL QOO TYPE TWO",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6067,
+      "hex": "U+17B3",
+      "name": "KHMER INDEPENDENT VOWEL QAU",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "independent_vowels",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6068,
+      "hex": "U+17B4",
+      "name": "KHMER VOWEL INHERENT AQ",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "discouraged_inherent_vowels",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6069,
+      "hex": "U+17B5",
+      "name": "KHMER VOWEL INHERENT AA",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "discouraged_inherent_vowels",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6070,
+      "hex": "U+17B6",
+      "name": "KHMER VOWEL SIGN AA",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6071,
+      "hex": "U+17B7",
+      "name": "KHMER VOWEL SIGN I",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6072,
+      "hex": "U+17B8",
+      "name": "KHMER VOWEL SIGN II",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6073,
+      "hex": "U+17B9",
+      "name": "KHMER VOWEL SIGN Y",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6074,
+      "hex": "U+17BA",
+      "name": "KHMER VOWEL SIGN YY",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6075,
+      "hex": "U+17BB",
+      "name": "KHMER VOWEL SIGN U",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6076,
+      "hex": "U+17BC",
+      "name": "KHMER VOWEL SIGN UU",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6077,
+      "hex": "U+17BD",
+      "name": "KHMER VOWEL SIGN UA",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6078,
+      "hex": "U+17BE",
+      "name": "KHMER VOWEL SIGN OE",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6079,
+      "hex": "U+17BF",
+      "name": "KHMER VOWEL SIGN YA",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6080,
+      "hex": "U+17C0",
+      "name": "KHMER VOWEL SIGN IE",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6081,
+      "hex": "U+17C1",
+      "name": "KHMER VOWEL SIGN E",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6082,
+      "hex": "U+17C2",
+      "name": "KHMER VOWEL SIGN AE",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6083,
+      "hex": "U+17C3",
+      "name": "KHMER VOWEL SIGN AI",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6084,
+      "hex": "U+17C4",
+      "name": "KHMER VOWEL SIGN OO",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6085,
+      "hex": "U+17C5",
+      "name": "KHMER VOWEL SIGN AU",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "dependent_vowels",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6086,
+      "hex": "U+17C6",
+      "name": "KHMER SIGN NIKAHIT",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6087,
+      "hex": "U+17C7",
+      "name": "KHMER SIGN REAHMUK",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6088,
+      "hex": "U+17C8",
+      "name": "KHMER SIGN YUUKALEAPINTU",
+      "category": "Mc",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6089,
+      "hex": "U+17C9",
+      "name": "KHMER SIGN MUUSIKATOAN",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6090,
+      "hex": "U+17CA",
+      "name": "KHMER SIGN TRIISAP",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6091,
+      "hex": "U+17CB",
+      "name": "KHMER SIGN BANTOC",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6092,
+      "hex": "U+17CC",
+      "name": "KHMER SIGN ROBAT",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6093,
+      "hex": "U+17CD",
+      "name": "KHMER SIGN TOANDAKHIAT",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6094,
+      "hex": "U+17CE",
+      "name": "KHMER SIGN KAKABAT",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6095,
+      "hex": "U+17CF",
+      "name": "KHMER SIGN AHSDA",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6096,
+      "hex": "U+17D0",
+      "name": "KHMER SIGN SAMYOK SANNYA",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6097,
+      "hex": "U+17D1",
+      "name": "KHMER SIGN VIRIAM",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6098,
+      "hex": "U+17D2",
+      "name": "KHMER SIGN COENG",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6099,
+      "hex": "U+17D3",
+      "name": "KHMER SIGN BATHAMASAT",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6100,
+      "hex": "U+17D4",
+      "name": "KHMER SIGN KHAN",
+      "category": "Po",
+      "block": "Khmer",
+      "group": "punctuation",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6101,
+      "hex": "U+17D5",
+      "name": "KHMER SIGN BARIYOOSAN",
+      "category": "Po",
+      "block": "Khmer",
+      "group": "punctuation",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6102,
+      "hex": "U+17D6",
+      "name": "KHMER SIGN CAMNUC PII KUUH",
+      "category": "Po",
+      "block": "Khmer",
+      "group": "punctuation",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6103,
+      "hex": "U+17D7",
+      "name": "KHMER SIGN LEK TOO",
+      "category": "Lm",
+      "block": "Khmer",
+      "group": "punctuation",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6104,
+      "hex": "U+17D8",
+      "name": "KHMER SIGN BEYYAL",
+      "category": "Po",
+      "block": "Khmer",
+      "group": "discouraged_punctuation",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6105,
+      "hex": "U+17D9",
+      "name": "KHMER SIGN PHNAEK MUAN",
+      "category": "Po",
+      "block": "Khmer",
+      "group": "punctuation",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6106,
+      "hex": "U+17DA",
+      "name": "KHMER SIGN KOOMUUT",
+      "category": "Po",
+      "block": "Khmer",
+      "group": "punctuation",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6107,
+      "hex": "U+17DB",
+      "name": "KHMER CURRENCY SYMBOL RIEL",
+      "category": "Sc",
+      "block": "Khmer",
+      "group": "currency",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6108,
+      "hex": "U+17DC",
+      "name": "KHMER SIGN AVAKRAHASANYA",
+      "category": "Lo",
+      "block": "Khmer",
+      "group": "punctuation",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 6109,
+      "hex": "U+17DD",
+      "name": "KHMER SIGN ATTHACAN",
+      "category": "Mn",
+      "block": "Khmer",
+      "group": "syllable_signs",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6112,
+      "hex": "U+17E0",
+      "name": "KHMER DIGIT ZERO",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6113,
+      "hex": "U+17E1",
+      "name": "KHMER DIGIT ONE",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6114,
+      "hex": "U+17E2",
+      "name": "KHMER DIGIT TWO",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6115,
+      "hex": "U+17E3",
+      "name": "KHMER DIGIT THREE",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6116,
+      "hex": "U+17E4",
+      "name": "KHMER DIGIT FOUR",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6117,
+      "hex": "U+17E5",
+      "name": "KHMER DIGIT FIVE",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6118,
+      "hex": "U+17E6",
+      "name": "KHMER DIGIT SIX",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6119,
+      "hex": "U+17E7",
+      "name": "KHMER DIGIT SEVEN",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6120,
+      "hex": "U+17E8",
+      "name": "KHMER DIGIT EIGHT",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6121,
+      "hex": "U+17E9",
+      "name": "KHMER DIGIT NINE",
+      "category": "Nd",
+      "block": "Khmer",
+      "group": "digits",
+      "severity": "required"
+    },
+    {
+      "codepoint": 6128,
+      "hex": "U+17F0",
+      "name": "KHMER SYMBOL LEK ATTAK SON",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6129,
+      "hex": "U+17F1",
+      "name": "KHMER SYMBOL LEK ATTAK MUOY",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6130,
+      "hex": "U+17F2",
+      "name": "KHMER SYMBOL LEK ATTAK PII",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6131,
+      "hex": "U+17F3",
+      "name": "KHMER SYMBOL LEK ATTAK BEI",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6132,
+      "hex": "U+17F4",
+      "name": "KHMER SYMBOL LEK ATTAK BUON",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6133,
+      "hex": "U+17F5",
+      "name": "KHMER SYMBOL LEK ATTAK PRAM",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6134,
+      "hex": "U+17F6",
+      "name": "KHMER SYMBOL LEK ATTAK PRAM-MUOY",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6135,
+      "hex": "U+17F7",
+      "name": "KHMER SYMBOL LEK ATTAK PRAM-PII",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6136,
+      "hex": "U+17F8",
+      "name": "KHMER SYMBOL LEK ATTAK PRAM-BEI",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6137,
+      "hex": "U+17F9",
+      "name": "KHMER SYMBOL LEK ATTAK PRAM-BUON",
+      "category": "No",
+      "block": "Khmer",
+      "group": "numeric_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6624,
+      "hex": "U+19E0",
+      "name": "KHMER SYMBOL PATHAMASAT",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6625,
+      "hex": "U+19E1",
+      "name": "KHMER SYMBOL MUOY KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6626,
+      "hex": "U+19E2",
+      "name": "KHMER SYMBOL PII KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6627,
+      "hex": "U+19E3",
+      "name": "KHMER SYMBOL BEI KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6628,
+      "hex": "U+19E4",
+      "name": "KHMER SYMBOL BUON KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6629,
+      "hex": "U+19E5",
+      "name": "KHMER SYMBOL PRAM KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6630,
+      "hex": "U+19E6",
+      "name": "KHMER SYMBOL PRAM-MUOY KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6631,
+      "hex": "U+19E7",
+      "name": "KHMER SYMBOL PRAM-PII KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6632,
+      "hex": "U+19E8",
+      "name": "KHMER SYMBOL PRAM-BEI KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6633,
+      "hex": "U+19E9",
+      "name": "KHMER SYMBOL PRAM-BUON KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6634,
+      "hex": "U+19EA",
+      "name": "KHMER SYMBOL DAP KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6635,
+      "hex": "U+19EB",
+      "name": "KHMER SYMBOL DAP-MUOY KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6636,
+      "hex": "U+19EC",
+      "name": "KHMER SYMBOL DAP-PII KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6637,
+      "hex": "U+19ED",
+      "name": "KHMER SYMBOL DAP-BEI KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6638,
+      "hex": "U+19EE",
+      "name": "KHMER SYMBOL DAP-BUON KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6639,
+      "hex": "U+19EF",
+      "name": "KHMER SYMBOL DAP-PRAM KOET",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6640,
+      "hex": "U+19F0",
+      "name": "KHMER SYMBOL TUTEYASAT",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6641,
+      "hex": "U+19F1",
+      "name": "KHMER SYMBOL MUOY ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6642,
+      "hex": "U+19F2",
+      "name": "KHMER SYMBOL PII ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6643,
+      "hex": "U+19F3",
+      "name": "KHMER SYMBOL BEI ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6644,
+      "hex": "U+19F4",
+      "name": "KHMER SYMBOL BUON ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6645,
+      "hex": "U+19F5",
+      "name": "KHMER SYMBOL PRAM ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6646,
+      "hex": "U+19F6",
+      "name": "KHMER SYMBOL PRAM-MUOY ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6647,
+      "hex": "U+19F7",
+      "name": "KHMER SYMBOL PRAM-PII ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6648,
+      "hex": "U+19F8",
+      "name": "KHMER SYMBOL PRAM-BEI ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6649,
+      "hex": "U+19F9",
+      "name": "KHMER SYMBOL PRAM-BUON ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6650,
+      "hex": "U+19FA",
+      "name": "KHMER SYMBOL DAP ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6651,
+      "hex": "U+19FB",
+      "name": "KHMER SYMBOL DAP-MUOY ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6652,
+      "hex": "U+19FC",
+      "name": "KHMER SYMBOL DAP-PII ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6653,
+      "hex": "U+19FD",
+      "name": "KHMER SYMBOL DAP-BEI ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6654,
+      "hex": "U+19FE",
+      "name": "KHMER SYMBOL DAP-BUON ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 6655,
+      "hex": "U+19FF",
+      "name": "KHMER SYMBOL DAP-PRAM ROC",
+      "category": "So",
+      "block": "Khmer Symbols",
+      "group": "khmer_symbols",
+      "severity": "optional"
+    },
+    {
+      "codepoint": 8203,
+      "hex": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "category": "Cf",
+      "block": "Auxiliary",
+      "group": "shaping_controls",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 8204,
+      "hex": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "category": "Cf",
+      "block": "Auxiliary",
+      "group": "shaping_controls",
+      "severity": "required"
+    },
+    {
+      "codepoint": 8205,
+      "hex": "U+200D",
+      "name": "ZERO WIDTH JOINER",
+      "category": "Cf",
+      "block": "Auxiliary",
+      "group": "shaping_controls",
+      "severity": "recommended"
+    },
+    {
+      "codepoint": 9676,
+      "hex": "U+25CC",
+      "name": "DOTTED CIRCLE",
+      "category": "So",
+      "block": "Auxiliary",
+      "group": "shaping_controls",
+      "severity": "required"
+    }
+  ]
+}

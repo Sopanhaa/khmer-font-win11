@@ -1,0 +1,280 @@
+"""Shared dataclasses for khmerfonts."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any, Literal
+
+Severity = Literal["error", "warning", "info"]
+CoverageSeverity = Literal["required", "recommended", "optional"]
+
+
+@dataclass(frozen=True)
+class InstanceConfig:
+    """One static instance target to produce from a variable font."""
+
+    name: str
+    axes: dict[str, float]
+
+
+@dataclass(frozen=True)
+class VerificationConfig:
+    """Verification configuration."""
+
+    corpus: str
+
+
+@dataclass(frozen=True)
+class InstallConfig:
+    """Installation configuration."""
+
+    scope: Literal["user"]
+    strategy: Literal["auto", "shell", "manual"]
+
+
+@dataclass(frozen=True)
+class Config:
+    """Validated application configuration."""
+
+    schema_version: int
+    source: str | None
+    output_directory: str
+    family_name: str | None
+    instances: tuple[InstanceConfig, ...]
+    keep_scripts: tuple[str, ...]
+    verification: VerificationConfig
+    install: InstallConfig
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize configuration to a plain dictionary."""
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class Issue:
+    """A single validation or inspection finding."""
+
+    severity: Severity
+    code: str
+    message: str
+    detail: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize issue to a plain dictionary."""
+        return asdict(self)
+
+
+@dataclass
+class ValidationReport:
+    """Collection of validation issues across inspection gates."""
+
+    issues: list[Issue] = field(default_factory=list)
+
+    def add(
+        self,
+        severity: Severity,
+        code: str,
+        message: str,
+        detail: str | None = None,
+    ) -> None:
+        """Append a new issue to the report."""
+        self.issues.append(
+            Issue(severity=severity, code=code, message=message, detail=detail)
+        )
+
+    def extend(self, other: ValidationReport) -> None:
+        """Append all issues from another ValidationReport."""
+        self.issues.extend(other.issues)
+
+    @property
+    def errors(self) -> list[Issue]:
+        """Return all error-severity issues."""
+        return [issue for issue in self.issues if issue.severity == "error"]
+
+    @property
+    def warnings(self) -> list[Issue]:
+        """Return all warning-severity issues."""
+        return [issue for issue in self.issues if issue.severity == "warning"]
+
+    @property
+    def infos(self) -> list[Issue]:
+        """Return all info-severity issues."""
+        return [issue for issue in self.issues if issue.severity == "info"]
+
+    @property
+    def is_valid(self) -> bool:
+        """Return True when no error-severity issues exist."""
+        return len(self.errors) == 0
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize report to a plain dictionary."""
+        return {
+            "is_valid": self.is_valid,
+            "error_count": len(self.errors),
+            "warning_count": len(self.warnings),
+            "info_count": len(self.infos),
+            "issues": [issue.to_dict() for issue in self.issues],
+        }
+
+
+@dataclass(frozen=True)
+class AxisInfo:
+    """Variable font design axis metadata."""
+
+    tag: str
+    name: str
+    min_value: float
+    default_value: float
+    max_value: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class FontInfo:
+    """Extracted metadata and structural summary of a loaded font."""
+
+    path: str
+    font_index: int | None
+    tables: list[str]
+    outline_format: str
+    units_per_em: int | None
+    glyph_count: int | None
+    axes: list[AxisInfo]
+    names: dict[str, str]
+    weight_class: int | None
+    width_class: int | None
+    selection_flags: int | None
+    embedding_permissions: int | None
+
+    @property
+    def is_variable(self) -> bool:
+        """Return True if the font defines variation axes."""
+        return len(self.axes) > 0
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        data["is_variable"] = self.is_variable
+        return data
+
+
+@dataclass(frozen=True)
+class CoverageGroupReport:
+    """Unicode coverage result for one severity group."""
+
+    severity: CoverageSeverity
+    expected_count: int
+    present: list[int]
+    missing: list[int]
+    notdef_mapped: list[int]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "severity": self.severity,
+            "expected_count": self.expected_count,
+            "present_count": len(self.present),
+            "missing_count": len(self.missing),
+            "notdef_mapped_count": len(self.notdef_mapped),
+            "present": [f"U+{cp:04X}" for cp in self.present],
+            "missing": [f"U+{cp:04X}" for cp in self.missing],
+            "notdef_mapped": [f"U+{cp:04X}" for cp in self.notdef_mapped],
+        }
+
+
+@dataclass(frozen=True)
+class CoverageReport:
+    """Khmer Unicode coverage summary grouped by severity."""
+
+    required: CoverageGroupReport
+    recommended: CoverageGroupReport
+    optional: CoverageGroupReport
+    khmer_block_present_count: int
+    khmer_symbols_present_count: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "khmer_block_present_count": self.khmer_block_present_count,
+            "khmer_symbols_present_count": self.khmer_symbols_present_count,
+            "required": self.required.to_dict(),
+            "recommended": self.recommended.to_dict(),
+            "optional": self.optional.to_dict(),
+        }
+
+
+@dataclass(frozen=True)
+class TableLayoutSummary:
+    """OpenType script, language, feature, and lookup summary for GSUB or GPOS."""
+
+    present: bool
+    scripts: dict[str, dict[str, list[str]]]
+    features: list[str]
+    lookup_types: list[int]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class GdefSummary:
+    """Summary of the GDEF table."""
+
+    present: bool
+    glyph_class_counts: dict[str, int]
+    has_mark_attach_class_def: bool
+    mark_glyph_set_count: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class InvalidGlyphReference:
+    """A reference to a glyph name/ID that does not exist in the font."""
+
+    table: str
+    location: str
+    glyph: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class LayoutReport:
+    """Inspection summary of GSUB, GPOS, and GDEF tables."""
+
+    gsub: TableLayoutSummary
+    gpos: TableLayoutSummary
+    gdef: GdefSummary
+    invalid_glyph_references: list[InvalidGlyphReference]
+    unclassified_mark_glyphs: list[str]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "gsub": self.gsub.to_dict(),
+            "gpos": self.gpos.to_dict(),
+            "gdef": self.gdef.to_dict(),
+            "invalid_glyph_references": [
+                ref.to_dict() for ref in self.invalid_glyph_references
+            ],
+            "unclassified_mark_glyphs": list(self.unclassified_mark_glyphs),
+        }
+
+
+@dataclass(frozen=True)
+class InspectionReport:
+    """Combined read-only inspection and validation output for a font file."""
+
+    font_info: FontInfo
+    coverage: CoverageReport
+    layout: LayoutReport
+    validation: ValidationReport
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "font_info": self.font_info.to_dict(),
+            "coverage": self.coverage.to_dict(),
+            "layout": self.layout.to_dict(),
+            "validation": self.validation.to_dict(),
+        }

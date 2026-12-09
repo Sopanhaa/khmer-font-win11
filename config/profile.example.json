@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "source": "C:/Fonts/NotoSansKhmer-VariableFont_wdth,wght.ttf",
+  "outputDirectory": "C:/Fonts-out",
+  "familyName": "Khmer System Noto",
+  "instances": [
+    {
+      "name": "Regular",
+      "axes": {
+        "wght": 400,
+        "wdth": 100
+      }
+    },
+    {
+      "name": "Bold",
+      "axes": {
+        "wght": 700,
+        "wdth": 100
+      }
+    }
+  ],
+  "keepScripts": ["Khmer", "Latin"],
+  "verification": {
+    "corpus": "khmer-basic"
+  },
+  "install": {
+    "scope": "user",
+    "strategy": "auto"
+  }
+}

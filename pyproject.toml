@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "khmerfonts"
+version = "0.1.0"
+description = "Safe Khmer OpenType font inspection, validation, and customization for Windows 11"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fonttools==4.63.0",
+]
+
+[project.optional-dependencies]
+shaping = [
+    "uharfbuzz>=0.39.0",
+]
+dev = [
+    "pytest==9.0.3",
+]
+
+[project.scripts]
+khmerfonts = "khmerfonts.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["khmerfonts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

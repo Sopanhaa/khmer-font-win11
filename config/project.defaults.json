@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "outputDirectory": "out",
+  "instances": [],
+  "keepScripts": ["Khmer", "Latin"],
+  "verification": {
+    "corpus": "khmer-basic"
+  },
+  "install": {
+    "scope": "user",
+    "strategy": "auto"
+  }
+}

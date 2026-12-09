@@ -1,0 +1,106 @@
+"""Tests for task 3.5: CLI inspect and validate commands."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+from pathlib import Path
+
+from khmerfonts.cli import main
+from tests.conftest import build_synthetic_ttf
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_cli_inspect_text_and_json_valid_font(valid_khmer_ttf_path: Path) -> None:
+    before_hash = _sha256(valid_khmer_ttf_path)
+
+    out_text = io.StringIO()
+    err_text = io.StringIO()
+    rc_text = main(["inspect", str(valid_khmer_ttf_path)], stdout=out_text, stderr=err_text)
+    assert rc_text == 0
+    assert "Synthetic Khmer" in out_text.getvalue()
+    assert "Validation: PASS" in out_text.getvalue()
+
+    out_json = io.StringIO()
+    err_json = io.StringIO()
+    rc_json = main(
+        ["inspect", str(valid_khmer_ttf_path), "--json"],
+        stdout=out_json,
+        stderr=err_json,
+    )
+    assert rc_json == 0
+    payload = json.loads(out_json.getvalue())
+    assert payload["font_info"]["outline_format"] == "glyf"
+    assert payload["coverage"]["khmer_block_present_count"] == 114
+    assert payload["validation"]["is_valid"] is True
+
+    assert _sha256(valid_khmer_ttf_path) == before_hash
+
+
+def test_cli_validate_pass_and_fail_exit_codes(
+    valid_khmer_ttf_path: Path, tmp_path: Path
+) -> None:
+    out_pass = io.StringIO()
+    rc_pass = main(["validate", str(valid_khmer_ttf_path)], stdout=out_pass, stderr=io.StringIO())
+    assert rc_pass == 0
+
+    # Font missing GSUB and Khmer coverage fails validation with exit code 2
+    bad_font = build_synthetic_ttf(codepoints=[0x1780])
+    bad_path = tmp_path / "Incomplete.ttf"
+    bad_font.save(bad_path)
+    bad_font.close()
+    before_hash = _sha256(bad_path)
+
+    out_fail = io.StringIO()
+    err_fail = io.StringIO()
+    rc_fail = main(["validate", str(bad_path), "--json"], stdout=out_fail, stderr=err_fail)
+    assert rc_fail == 2
+    payload = json.loads(out_fail.getvalue())
+    assert payload["validation"]["is_valid"] is False
+    assert payload["validation"]["error_count"] >= 2
+    assert _sha256(bad_path) == before_hash
+
+
+def test_cli_missing_and_malformed_font_exit_code_1(tmp_path: Path) -> None:
+    out = io.StringIO()
+    err = io.StringIO()
+    rc_missing = main(
+        ["inspect", str(tmp_path / "missing.ttf"), "--json"],
+        stdout=out,
+        stderr=err,
+    )
+    assert rc_missing == 1
+    payload = json.loads(out.getvalue())
+    assert payload["error"]["code"] == "FONT_NOT_FOUND"
+
+    malformed = tmp_path / "malformed.ttf"
+    malformed.write_bytes(b"corrupt")
+    rc_bad = main(["validate", str(malformed)], stdout=io.StringIO(), stderr=io.StringIO())
+    assert rc_bad == 1
+
+
+def test_cli_invalid_config_and_arguments_exit_code_1(
+    valid_khmer_ttf_path: Path, tmp_path: Path
+) -> None:
+    bad_cfg = tmp_path / "bad_profile.json"
+    bad_cfg.write_text('{"schemaVersion": 1, "unknownField": true}', encoding="utf-8")
+
+    err = io.StringIO()
+    rc_cfg = main(
+        ["--config", str(bad_cfg), "inspect", str(valid_khmer_ttf_path)],
+        stdout=io.StringIO(),
+        stderr=err,
+    )
+    assert rc_cfg == 1
+    assert "CONFIG_UNKNOWN_KEY" in err.getvalue()
+
+    try:
+        main(["unknown-subcommand"])
+    except SystemExit as exc:
+        assert exc.code == 1
+    else:
+        raise AssertionError("Expected SystemExit on invalid CLI subcommand")
