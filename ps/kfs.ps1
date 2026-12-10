@@ -57,6 +57,38 @@ try {
             $data = Test-Compatibility @splat
             $status = 'ok'
         }
+        'Install-Font' {
+            $splat = @{ Confirm = $false }
+            if ($null -ne $params) {
+                if ($params.PSObject.Properties['sourceFile']) { $splat['SourceFile'] = [string]$params.sourceFile }
+                if ($params.PSObject.Properties['targetFileName']) { $splat['TargetFileName'] = [string]$params.targetFileName }
+                if ($params.PSObject.Properties['registryValueName']) { $splat['RegistryValueName'] = [string]$params.registryValueName }
+                if ($params.PSObject.Properties['familyName']) { $splat['FamilyName'] = [string]$params.familyName }
+                if ($params.PSObject.Properties['expectedSha256'] -and $params.expectedSha256) { $splat['ExpectedSha256'] = [string]$params.expectedSha256 }
+                if ($params.PSObject.Properties['userFontDir'] -and $params.userFontDir) { $splat['UserFontDir'] = [string]$params.userFontDir }
+                if ($params.PSObject.Properties['hkcuFontsKey'] -and $params.hkcuFontsKey) { $splat['HkcuFontsKey'] = [string]$params.hkcuFontsKey }
+                if ($params.PSObject.Properties['hklmFontsKey'] -and $params.hklmFontsKey) { $splat['HklmFontsKey'] = [string]$params.hklmFontsKey }
+                if ($params.PSObject.Properties['skipSessionLoad'] -and [bool]$params.skipSessionLoad) { $splat['SkipSessionLoad'] = $true }
+                if ($params.PSObject.Properties['simulateFailureAfter'] -and $params.simulateFailureAfter) { $splat['SimulateFailureAfter'] = [string]$params.simulateFailureAfter }
+                if ($params.PSObject.Properties['whatIf'] -and [bool]$params.whatIf) { $splat['WhatIf'] = $true }
+            }
+            $data = Install-Font @splat
+            $status = if ($data.status -eq 'what_if') { 'what_if' } else { 'ok' }
+        }
+        'Remove-Font' {
+            $splat = @{ Confirm = $false }
+            if ($null -ne $params) {
+                if ($params.PSObject.Properties['targetFilePath']) { $splat['TargetFilePath'] = [string]$params.targetFilePath }
+                if ($params.PSObject.Properties['registryValueName']) { $splat['RegistryValueName'] = [string]$params.registryValueName }
+                if ($params.PSObject.Properties['expectedSha256']) { $splat['ExpectedSha256'] = [string]$params.expectedSha256 }
+                if ($params.PSObject.Properties['userFontDir'] -and $params.userFontDir) { $splat['UserFontDir'] = [string]$params.userFontDir }
+                if ($params.PSObject.Properties['hkcuFontsKey'] -and $params.hkcuFontsKey) { $splat['HkcuFontsKey'] = [string]$params.hkcuFontsKey }
+                if ($params.PSObject.Properties['skipSessionLoad'] -and [bool]$params.skipSessionLoad) { $splat['SkipSessionLoad'] = $true }
+                if ($params.PSObject.Properties['whatIf'] -and [bool]$params.whatIf) { $splat['WhatIf'] = $true }
+            }
+            $data = Remove-Font @splat
+            $status = if ($data.status -eq 'what_if') { 'what_if' } else { 'ok' }
+        }
         default {
             $errors += [PSCustomObject]@{
                 code    = 'UNKNOWN_OPERATION'
@@ -84,7 +116,7 @@ $jsonOut = $response | ConvertTo-Json -Depth 10
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($ResponseFile, $jsonOut, $utf8NoBom)
 
-if ($status -ne 'ok') {
+if ($status -notin @('ok', 'what_if')) {
     exit 1
 }
 exit 0

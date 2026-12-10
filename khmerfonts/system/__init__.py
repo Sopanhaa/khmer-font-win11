@@ -14,6 +14,10 @@ from khmerfonts.system.inventory import (
     get_inventory,
     strip_registry_suffix,
 )
+from khmerfonts.system.operations import (
+    install_from_build_report,
+    remove_installed_font,
+)
 
 __all__ = [
     "MINIMUM_PER_USER_WINDOWS_BUILD",
@@ -23,5 +27,7 @@ __all__ = [
     "get_environment",
     "get_inventory",
     "get_system_status",
+    "install_from_build_report",
+    "remove_installed_font",
     "strip_registry_suffix",
 ]

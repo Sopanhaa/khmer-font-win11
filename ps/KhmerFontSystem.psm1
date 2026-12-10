@@ -242,4 +242,376 @@ function Test-Compatibility {
     }
 }
 
-Export-ModuleMember -Function Get-Environment, Get-Inventory, Test-Compatibility
+function Assert-SafeHkcuKey {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$RegistryKey
+    )
+
+    if (-not $RegistryKey.StartsWith('HKCU:', [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "HKLM_FORBIDDEN: Registry writes are restricted to HKCU; refused '$RegistryKey'"
+    }
+}
+
+function Assert-SafeUserFontPath {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$CandidatePath,
+
+        [Parameter(Mandatory = $true)]
+        [string]$UserFontDir
+    )
+
+    if (-not $UserFontDir) {
+        throw 'USER_FONT_DIR_MISSING: Per-user font directory is not configured'
+    }
+
+    $resolvedTarget = [System.IO.Path]::GetFullPath($CandidatePath)
+    $resolvedUserDir = [System.IO.Path]::GetFullPath($UserFontDir).TrimEnd('\') + '\'
+
+    if ($env:WINDIR) {
+        $winFonts = [System.IO.Path]::GetFullPath((Join-Path -Path $env:WINDIR -ChildPath 'Fonts')).TrimEnd('\') + '\'
+        if ($resolvedTarget.StartsWith($winFonts, [System.StringComparison]::OrdinalIgnoreCase) -or
+            $resolvedTarget.TrimEnd('\').Equals($winFonts.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "SYSTEM_FONT_DIR_FORBIDDEN: Refused write target inside Windows Fonts directory: $resolvedTarget"
+        }
+    }
+
+    if (-not $resolvedTarget.StartsWith($resolvedUserDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "TARGET_OUTSIDE_USER_DIR: Target path '$resolvedTarget' is outside per-user font directory '$resolvedUserDir'"
+    }
+
+    return $resolvedTarget
+}
+
+function Get-FileSha256Hex {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [System.IO.File]::OpenRead($Path)
+    try {
+        $hashBytes = $sha.ComputeHash($stream)
+        return ([System.BitConverter]::ToString($hashBytes) -replace '-', '').ToLowerInvariant()
+    } finally {
+        $stream.Dispose()
+        $sha.Dispose()
+    }
+}
+
+function Ensure-NativeFontApi {
+    [CmdletBinding()]
+    param()
+
+    if (-not ('KhmerFontsNativeFontApi' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class KhmerFontsNativeFontApi {
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern int AddFontResourceExW(string name, uint fl, IntPtr res);
+
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool RemoveFontResourceExW(string name, uint fl, IntPtr res);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern IntPtr SendMessageTimeoutW(
+        IntPtr hWnd, uint Msg, UIntPtr wParam, IntPtr lParam,
+        uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
+}
+'@
+    }
+}
+
+function Notify-FontChange {
+    [CmdletBinding()]
+    param()
+
+    Ensure-NativeFontApi
+    $hwndBroadcast = [IntPtr]0xffff
+    $wmFontChange = [uint32]0x001D
+    $smtoAbortIfHung = [uint32]0x0002
+    [UIntPtr]$result = [UIntPtr]::Zero
+    [void][KhmerFontsNativeFontApi]::SendMessageTimeoutW(
+        $hwndBroadcast,
+        $wmFontChange,
+        [UIntPtr]::Zero,
+        [IntPtr]::Zero,
+        $smtoAbortIfHung,
+        2000,
+        [ref]$result
+    )
+}
+
+function Install-Font {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$SourceFile,
+
+        [Parameter(Mandatory = $true)]
+        [string]$TargetFileName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$RegistryValueName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$FamilyName,
+
+        [string]$ExpectedSha256 = '',
+        [string]$UserFontDir = $(if ($env:LOCALAPPDATA) { Join-Path -Path $env:LOCALAPPDATA -ChildPath 'Microsoft\Windows\Fonts' } else { '' }),
+        [string]$HkcuFontsKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts',
+        [string]$HklmFontsKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts',
+        [switch]$SkipSessionLoad,
+        [ValidateSet('', 'copy', 'registry')]
+        [string]$SimulateFailureAfter = ''
+    )
+
+    Assert-SafeHkcuKey -RegistryKey $HkcuFontsKey
+
+    if (-not (Test-Path -LiteralPath $SourceFile -PathType Leaf)) {
+        throw "SOURCE_NOT_FOUND: Source font file not found: $SourceFile"
+    }
+    $ext = [System.IO.Path]::GetExtension($SourceFile).ToLowerInvariant()
+    if ($ext -notin @('.ttf', '.otf')) {
+        throw "UNSUPPORTED_FONT_FORMAT: Only .ttf and .otf files can be installed, got '$ext'"
+    }
+
+    $sourceSha = Get-FileSha256Hex -Path $SourceFile
+    if ($ExpectedSha256 -and (-not $sourceSha.Equals($ExpectedSha256.ToLowerInvariant()))) {
+        throw "SOURCE_HASH_MISMATCH: Source font SHA-256 '$sourceSha' does not match expected '$ExpectedSha256'"
+    }
+
+    # Refuse if family is registered machine-wide in HKLM
+    $hklmRegs = @(Get-RegistryFontEntries -RegistryPath $HklmFontsKey -Scope 'machine' -DefaultFontDir (Join-Path -Path $env:WINDIR -ChildPath 'Fonts'))
+    $needle = $FamilyName.Trim().ToLowerInvariant()
+    foreach ($reg in $hklmRegs) {
+        $regClean = ($reg.registryName -replace '\s*\((TrueType|OpenType|All Res)\)\s*$', '').Trim().ToLowerInvariant()
+        if ($regClean -eq $needle) {
+            throw "FAMILY_IN_HKLM: Family '$FamilyName' is registered in HKLM ($($reg.registryName)); refusing to shadow system font"
+        }
+    }
+
+    $rawTargetPath = Join-Path -Path $UserFontDir -ChildPath $TargetFileName
+    $targetPath = Assert-SafeUserFontPath -CandidatePath $rawTargetPath -UserFontDir $UserFontDir
+
+    if (Test-Path -LiteralPath $targetPath) {
+        throw "TARGET_FILE_EXISTS: Refusing to overwrite existing font file '$targetPath'"
+    }
+
+    if (Test-Path -LiteralPath $HkcuFontsKey) {
+        $existingKey = Get-ItemProperty -LiteralPath $HkcuFontsKey -ErrorAction SilentlyContinue
+        if ($null -ne $existingKey -and $null -ne $existingKey.PSObject.Properties[$RegistryValueName]) {
+            throw "REGISTRY_VALUE_EXISTS: Registry value '$RegistryValueName' already exists in '$HkcuFontsKey'"
+        }
+    }
+
+    $plannedChanges = @(
+        "copy:$SourceFile->$targetPath",
+        "registry:$HkcuFontsKey\$RegistryValueName=$targetPath"
+    )
+    if (-not $SkipSessionLoad) {
+        $plannedChanges += "session_load:$targetPath"
+    }
+
+    if (-not $PSCmdlet.ShouldProcess($targetPath, "Install per-user font '$RegistryValueName'")) {
+        return [PSCustomObject]@{
+            status           = 'what_if'
+            targetPath       = $targetPath
+            sha256           = $sourceSha
+            registryValue    = $RegistryValueName
+            plannedChanges   = $plannedChanges
+            completedChanges = @()
+            rolledBack       = $false
+            rollbackErrors   = @()
+        }
+    }
+
+    $completed = @()
+    $copiedFile = $false
+    $createdReg = $false
+    $loadedSession = $false
+
+    try {
+        if (-not (Test-Path -LiteralPath $UserFontDir -PathType Container)) {
+            New-Item -ItemType Directory -Path $UserFontDir -Force | Out-Null
+        }
+
+        Copy-Item -LiteralPath $SourceFile -Destination $targetPath -ErrorAction Stop
+        $copiedFile = $true
+        $completed += "copied:$targetPath"
+
+        $copiedSha = Get-FileSha256Hex -Path $targetPath
+        if ($copiedSha -ne $sourceSha) {
+            throw "COPY_VERIFICATION_FAILED: Copied font hash '$copiedSha' differs from source '$sourceSha'"
+        }
+
+        if ($SimulateFailureAfter -eq 'copy') {
+            throw 'SIMULATED_FAILURE: Injected failure after file copy'
+        }
+
+        if (-not (Test-Path -LiteralPath $HkcuFontsKey)) {
+            New-Item -Path $HkcuFontsKey -Force | Out-Null
+        }
+        New-ItemProperty -Path $HkcuFontsKey -Name $RegistryValueName -Value $targetPath -PropertyType String -Force | Out-Null
+        $createdReg = $true
+        $completed += "registry:$RegistryValueName"
+
+        if ($SimulateFailureAfter -eq 'registry') {
+            throw 'SIMULATED_FAILURE: Injected failure after registry write'
+        }
+
+        if (-not $SkipSessionLoad) {
+            Ensure-NativeFontApi
+            $added = [KhmerFontsNativeFontApi]::AddFontResourceExW($targetPath, 0, [IntPtr]::Zero)
+            if ($added -le 0) {
+                throw "SESSION_LOAD_FAILED: AddFontResourceExW returned $added for '$targetPath'"
+            }
+            $loadedSession = $true
+            Notify-FontChange
+            $completed += "session_load:$targetPath"
+        }
+
+        return [PSCustomObject]@{
+            status           = 'ok'
+            targetPath       = $targetPath
+            sha256           = $copiedSha
+            registryValue    = $RegistryValueName
+            plannedChanges   = $plannedChanges
+            completedChanges = $completed
+            rolledBack       = $false
+            rollbackErrors   = @()
+        }
+    } catch {
+        $errMsg = $_.Exception.Message
+        $rollbackErrors = @()
+
+        if ($loadedSession) {
+            try {
+                [void][KhmerFontsNativeFontApi]::RemoveFontResourceExW($targetPath, 0, [IntPtr]::Zero)
+                Notify-FontChange
+            } catch {
+                $rollbackErrors += "unload_failed:$($_.Exception.Message)"
+            }
+        }
+        if ($createdReg) {
+            try {
+                Remove-ItemProperty -LiteralPath $HkcuFontsKey -Name $RegistryValueName -ErrorAction Stop
+            } catch {
+                $rollbackErrors += "registry_undo_failed:$($_.Exception.Message)"
+            }
+        }
+        if ($copiedFile -and (Test-Path -LiteralPath $targetPath -PathType Leaf)) {
+            try {
+                Remove-Item -LiteralPath $targetPath -Force -ErrorAction Stop
+            } catch {
+                $rollbackErrors += "file_undo_failed:$($_.Exception.Message)"
+            }
+        }
+
+        $rolledBackOk = ($rollbackErrors.Count -eq 0)
+        throw [System.InvalidOperationException]::new(
+            "INSTALL_FAILED (rolledBack=$rolledBackOk): $errMsg" +
+            $(if ($rollbackErrors.Count -gt 0) { " | rollbackErrors: $($rollbackErrors -join '; ')" } else { '' })
+        )
+    }
+}
+
+function Remove-Font {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TargetFilePath,
+
+        [Parameter(Mandatory = $true)]
+        [string]$RegistryValueName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$ExpectedSha256,
+
+        [string]$UserFontDir = $(if ($env:LOCALAPPDATA) { Join-Path -Path $env:LOCALAPPDATA -ChildPath 'Microsoft\Windows\Fonts' } else { '' }),
+        [string]$HkcuFontsKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts',
+        [switch]$SkipSessionLoad
+    )
+
+    Assert-SafeHkcuKey -RegistryKey $HkcuFontsKey
+    $targetPath = Assert-SafeUserFontPath -CandidatePath $TargetFilePath -UserFontDir $UserFontDir
+
+    if (-not (Test-Path -LiteralPath $targetPath -PathType Leaf)) {
+        throw "FILE_NOT_FOUND: Target font file does not exist: $targetPath"
+    }
+
+    $actualSha = Get-FileSha256Hex -Path $targetPath
+    if (-not $actualSha.Equals($ExpectedSha256.ToLowerInvariant())) {
+        throw "HASH_MISMATCH: File '$targetPath' was modified outside the tool (expected '$ExpectedSha256', got '$actualSha'); refusing removal"
+    }
+
+    if (-not (Test-Path -LiteralPath $HkcuFontsKey)) {
+        throw "REGISTRY_KEY_NOT_FOUND: Registry key does not exist: $HkcuFontsKey"
+    }
+    $regItem = Get-ItemProperty -LiteralPath $HkcuFontsKey -ErrorAction Stop
+    $regProp = $regItem.PSObject.Properties[$RegistryValueName]
+    if ($null -eq $regProp) {
+        throw "REGISTRY_VALUE_NOT_FOUND: Registry value '$RegistryValueName' not found in '$HkcuFontsKey'"
+    }
+    $regResolved = [System.IO.Path]::GetFullPath([string]$regProp.Value)
+    if (-not $regResolved.Equals($targetPath, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "REGISTRY_PATH_MISMATCH: Registry value '$RegistryValueName' points to '$regResolved', expected '$targetPath'"
+    }
+
+    $plannedChanges = @(
+        "registry_delete:$HkcuFontsKey\$RegistryValueName",
+        "file_delete:$targetPath"
+    )
+    if (-not $SkipSessionLoad) {
+        $plannedChanges = @("session_unload:$targetPath") + $plannedChanges
+    }
+
+    if (-not $PSCmdlet.ShouldProcess($targetPath, "Remove per-user font '$RegistryValueName'")) {
+        return [PSCustomObject]@{
+            status           = 'what_if'
+            targetPath       = $targetPath
+            registryValue    = $RegistryValueName
+            plannedChanges   = $plannedChanges
+            completedChanges = @()
+        }
+    }
+
+    $completed = @()
+    if (-not $SkipSessionLoad) {
+        Ensure-NativeFontApi
+        for ($attempt = 0; $attempt -lt 5; $attempt++) {
+            $removed = [KhmerFontsNativeFontApi]::RemoveFontResourceExW($targetPath, 0, [IntPtr]::Zero)
+            if (-not $removed) { break }
+        }
+        Notify-FontChange
+        $completed += "session_unload:$targetPath"
+    }
+
+    Remove-ItemProperty -LiteralPath $HkcuFontsKey -Name $RegistryValueName -ErrorAction Stop
+    $completed += "registry_delete:$RegistryValueName"
+
+    Remove-Item -LiteralPath $targetPath -Force -ErrorAction Stop
+    $completed += "file_delete:$targetPath"
+
+    if (Test-Path -LiteralPath $targetPath) {
+        throw "REMOVE_INCOMPLETE: File still exists after removal: $targetPath"
+    }
+
+    return [PSCustomObject]@{
+        status           = 'ok'
+        targetPath       = $targetPath
+        registryValue    = $RegistryValueName
+        plannedChanges   = $plannedChanges
+        completedChanges = $completed
+    }
+}
+
+Export-ModuleMember -Function Get-Environment, Get-Inventory, Test-Compatibility, Install-Font, Remove-Font

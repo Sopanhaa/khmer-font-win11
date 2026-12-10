@@ -591,3 +591,78 @@ class SystemStatusReport:
             "inventory": self.inventory.to_dict(),
             "compatibility": self.compatibility.to_dict(),
         }
+
+
+@dataclass(frozen=True)
+class ManifestEntry:
+    """One per-user font installed and owned by khmerfonts."""
+
+    entry_id: str
+    family: str
+    style: str
+    file_path: str
+    sha256: str
+    registry_hive: str
+    registry_key: str
+    registry_value_name: str
+    install_time: str
+    backup_path: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class JournalEntry:
+    """Durable operation journal entry written before mutating system state."""
+
+    operation_id: str
+    operation: Literal["install", "remove"]
+    state: Literal["planned", "completed", "rolled_back", "needs_attention"]
+    timestamp: str
+    target_family: str
+    planned_changes: tuple[str, ...]
+    completed_changes: tuple[str, ...]
+    errors: tuple[str, ...]
+    target_entries: tuple[dict[str, Any], ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "operation_id": self.operation_id,
+            "operation": self.operation,
+            "state": self.state,
+            "timestamp": self.timestamp,
+            "target_family": self.target_family,
+            "planned_changes": list(self.planned_changes),
+            "completed_changes": list(self.completed_changes),
+            "errors": list(self.errors),
+            "target_entries": [dict(item) for item in self.target_entries],
+        }
+
+
+@dataclass(frozen=True)
+class OperationResult:
+    """Outcome of a planned or executed install/remove operation."""
+
+    status: Literal["ok", "failed", "cancelled", "what_if"]
+    operation: Literal["install", "remove"]
+    dry_run: bool
+    planned_changes: tuple[str, ...]
+    completed_changes: tuple[str, ...]
+    issues: tuple[str, ...]
+    manifest_entries: tuple[ManifestEntry, ...]
+    journal_entry: JournalEntry | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "operation": self.operation,
+            "dry_run": self.dry_run,
+            "planned_changes": list(self.planned_changes),
+            "completed_changes": list(self.completed_changes),
+            "issues": list(self.issues),
+            "manifest_entries": [entry.to_dict() for entry in self.manifest_entries],
+            "journal_entry": (
+                self.journal_entry.to_dict() if self.journal_entry is not None else None
+            ),
+        }

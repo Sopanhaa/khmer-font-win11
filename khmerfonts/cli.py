@@ -15,8 +15,17 @@ from khmerfonts.errors import KhmerFontsError, ValidationError
 from khmerfonts.fontengine import analyze_font
 from khmerfonts.fontengine.build import build_from_config
 from khmerfonts.logging_setup import get_logger, setup_logging
-from khmerfonts.model import BuildReport, InspectionReport, SystemStatusReport
+from khmerfonts.model import (
+    BuildReport,
+    InspectionReport,
+    OperationResult,
+    SystemStatusReport,
+)
 from khmerfonts.system.compatibility import get_system_status
+from khmerfonts.system.operations import (
+    install_from_build_report,
+    remove_installed_font,
+)
 
 logger = get_logger(__name__)
 
@@ -132,6 +141,53 @@ def build_parser() -> argparse.ArgumentParser:
         help="Emit structured JSON output to stdout.",
     )
 
+    install_sub = subparsers.add_parser(
+        "install",
+        help="Plan or install built fonts per-user from a build-report.json file.",
+    )
+    install_sub.add_argument("build_report_path", help="Path to build-report.json.")
+    install_sub.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Show planned changes without installing (default unless --yes is given).",
+    )
+    install_sub.add_argument(
+        "--yes",
+        action="store_true",
+        help="Confirm and execute per-user installation.",
+    )
+    install_sub.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Emit structured JSON output to stdout.",
+    )
+
+    remove_sub = subparsers.add_parser(
+        "remove",
+        help="Plan or remove a per-user font previously installed by khmerfonts.",
+    )
+    remove_sub.add_argument(
+        "family_or_file",
+        help="Family name, registry value name, or filename recorded in the manifest.",
+    )
+    remove_sub.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Show planned changes without removing (default unless --yes is given).",
+    )
+    remove_sub.add_argument(
+        "--yes",
+        action="store_true",
+        help="Confirm and execute removal.",
+    )
+    remove_sub.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Emit structured JSON output to stdout.",
+    )
+
     return parser
 
 
@@ -159,6 +215,32 @@ def main(
                 print(json.dumps(status_report.to_dict(), indent=2), file=out)
             else:
                 print(_format_status_report(status_report), file=out)
+            return EXIT_SUCCESS
+
+        if args.command == "install":
+            dry_run = bool(args.dry_run or not args.yes)
+            op_result = install_from_build_report(
+                args.build_report_path,
+                dry_run=dry_run,
+                confirmed=bool(args.yes and not dry_run),
+            )
+            if args.as_json:
+                print(json.dumps(op_result.to_dict(), indent=2), file=out)
+            else:
+                print(_format_operation_result(op_result), file=out)
+            return EXIT_SUCCESS
+
+        if args.command == "remove":
+            dry_run = bool(args.dry_run or not args.yes)
+            op_result = remove_installed_font(
+                args.family_or_file,
+                dry_run=dry_run,
+                confirmed=bool(args.yes and not dry_run),
+            )
+            if args.as_json:
+                print(json.dumps(op_result.to_dict(), indent=2), file=out)
+            else:
+                print(_format_operation_result(op_result), file=out)
             return EXIT_SUCCESS
 
         if args.command == "build":
@@ -331,6 +413,28 @@ def _format_status_report(report: SystemStatusReport) -> str:
         tag = "BLOCKING" if finding.blocking else "WARNING"
         lines.append(f"  [{tag}] {finding.code}: {finding.message}")
 
+    return "\n".join(lines)
+
+
+def _format_operation_result(result: OperationResult) -> str:
+    lines: list[str] = [
+        f"Operation: {result.operation} | Status: {result.status} | Dry-Run: {result.dry_run}",
+        f"Planned Changes ({len(result.planned_changes)}):",
+    ]
+    for item in result.planned_changes:
+        lines.append(f"  - {item}")
+    if result.completed_changes:
+        lines.append(f"Completed Changes ({len(result.completed_changes)}):")
+        for item in result.completed_changes:
+            lines.append(f"  - {item}")
+    if result.issues:
+        lines.append("Issues:")
+        for issue in result.issues:
+            lines.append(f"  - {issue}")
+    if result.journal_entry is not None:
+        lines.append(
+            f"Journal: {result.journal_entry.operation_id} ({result.journal_entry.state})"
+        )
     return "\n".join(lines)
 
 

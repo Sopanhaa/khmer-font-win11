@@ -24,6 +24,8 @@ ALLOWED_PS_OPERATIONS: frozenset[str] = frozenset(
         "Get-Environment",
         "Get-Inventory",
         "Test-Compatibility",
+        "Install-Font",
+        "Remove-Font",
     }
 )
 
@@ -169,7 +171,7 @@ def invoke_powershell(
                     detail=key,
                 )
 
-        if response["status"] != "ok" or proc.returncode != 0:
+        if response["status"] not in ("ok", "what_if") or proc.returncode != 0:
             err_items = response.get("errors") or []
             err_msg = "; ".join(
                 str(item.get("message", item)) if isinstance(item, dict) else str(item)

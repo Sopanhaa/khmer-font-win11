@@ -2,7 +2,7 @@
 
 Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.9** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, and `status`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, and read-only PowerShell Windows integration). Per-user install/remove (`3.10+`) is not yet implemented.
+> **Current status:** Phase 3 tasks **3.1–3.10** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, and `remove`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, and per-user install/remove with manifest/journal). Backup/restore (`3.11+`) is not yet implemented.
 
 ## Architecture & Constraints
 
@@ -56,6 +56,15 @@ khmerfonts status
 khmerfonts status --family "Khmer System Noto" --json
 ```
 
+Plan (dry-run by default) or execute per-user installation and removal:
+
+```powershell
+khmerfonts install out\build-report.json
+khmerfonts install out\build-report.json --yes
+khmerfonts remove "Khmer System Noto"
+khmerfonts remove "Khmer System Noto" --yes
+```
+
 ### Exit Codes
 
 | Code | Meaning |
@@ -66,7 +75,8 @@ khmerfonts status --family "Khmer System Noto" --json
 | `3` | Build or export failed |
 | `4` | HarfBuzz shaping verification failed |
 | `5` | Windows or PowerShell environment not supported |
-| `6` | System operation failed |
+| `6` | System operation failed (or rolled back) |
+| `7` | System operation left state needing attention |
 
 ## Running Tests
 

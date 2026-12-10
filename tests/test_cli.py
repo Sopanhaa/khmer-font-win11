@@ -252,3 +252,57 @@ def test_cli_status_text_json_and_unsupported_platform(
     monkeypatch.setattr("khmerfonts.system.compatibility.invoke_powershell", raise_env)
     rc_env = main(["status"], stdout=io.StringIO(), stderr=io.StringIO())
     assert rc_env == 5
+
+
+def test_cli_install_and_remove_dry_run_and_confirmed(
+    variable_source_path: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from khmerfonts.fontengine.build import build_font
+    from khmerfonts.model import InstanceConfig
+    from tests.test_shaping import SYNTHETIC_CORPUS
+    from tests.test_system_operations import FakeWindowsEnvironment
+
+    out_dir = tmp_path / "build"
+    build_font(
+        variable_source_path,
+        out_dir,
+        "Khmer System CLI Ops",
+        instances=(InstanceConfig(name="Regular", axes={"wght": 400.0, "wdth": 100.0}),),
+        corpus=SYNTHETIC_CORPUS,
+    )
+    report_path = out_dir / "build-report.json"
+    state_dir = tmp_path / "state"
+    fake_env = FakeWindowsEnvironment(tmp_path / "UserFonts")
+
+    from khmerfonts.psbridge import invoke_powershell
+
+    def fake_runner_call(op: str, params=None):
+        return invoke_powershell(op, params, runner=fake_env.runner)
+
+    monkeypatch.setattr("khmerfonts.system.manifest.default_state_dir", lambda: state_dir)
+    monkeypatch.setattr(
+        "khmerfonts.system.compatibility.invoke_powershell",
+        lambda op, params=None, **kw: fake_runner_call(op, params),
+    )
+    monkeypatch.setattr(
+        "khmerfonts.system.operations.invoke_powershell",
+        lambda op, params=None, **kw: fake_runner_call(op, params),
+    )
+
+    # Default install is dry-run
+    out_dry = io.StringIO()
+    rc_dry = main(["install", str(report_path), "--json"], stdout=out_dry, stderr=io.StringIO())
+    assert rc_dry == 0
+    assert json.loads(out_dry.getvalue())["status"] == "what_if"
+
+    # Confirmed install
+    out_yes = io.StringIO()
+    rc_yes = main(["install", str(report_path), "--yes", "--json"], stdout=out_yes, stderr=io.StringIO())
+    assert rc_yes == 0
+    assert json.loads(out_yes.getvalue())["status"] == "ok"
+
+    # Confirmed remove
+    out_rm = io.StringIO()
+    rc_rm = main(["remove", "Khmer System CLI Ops", "--yes", "--json"], stdout=out_rm, stderr=io.StringIO())
+    assert rc_rm == 0
+    assert json.loads(out_rm.getvalue())["status"] == "ok"
