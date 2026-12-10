@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "corpusName": "khmer-basic",
+  "reviewedByNative": false,
+  "note": "Provisional technical corpus covering Khmer OpenType shaping categories (pref, blwf, abvf, pstf, split vowels, GPOS marks, ZWNJ, and invalid cluster dotted circle). Pending native Khmer reader review under I9.",
+  "cases": [
+    {
+      "id": "single_consonant",
+      "category": "base",
+      "text": "\u1780",
+      "codepoints": ["U+1780"],
+      "scripts": ["Khmer"],
+      "notes": "Single base consonant KA"
+    },
+    {
+      "id": "pre_base_coeng_ro",
+      "category": "pref",
+      "text": "\u178f\u17d2\u179a\u17b8",
+      "codepoints": ["U+178F", "U+17D2", "U+179A", "U+17B8"],
+      "scripts": ["Khmer"],
+      "notes": "Pre-base coeng RO (pref) reordered before base TA with above-base vowel II"
+    },
+    {
+      "id": "below_base_coeng",
+      "category": "blwf",
+      "text": "\u1781\u17d2\u1798\u17c2\u179a",
+      "codepoints": ["U+1781", "U+17D2", "U+1798", "U+17C2", "U+179A"],
+      "scripts": ["Khmer"],
+      "notes": "Below-base coeng MO (blwf) with pre-base vowel AE"
+    },
+    {
+      "id": "post_base_coeng",
+      "category": "pstf",
+      "text": "\u179f\u17d2\u1799",
+      "codepoints": ["U+179F", "U+17D2", "U+1799"],
+      "scripts": ["Khmer"],
+      "notes": "Post-base coeng YO (pstf) with right-side arm"
+    },
+    {
+      "id": "above_base_robat",
+      "category": "abvf",
+      "text": "\u1796\u17d0\u1793\u17d2\u1792",
+      "codepoints": ["U+1796", "U+17D0", "U+1793", "U+17D2", "U+1792"],
+      "scripts": ["Khmer"],
+      "notes": "Above-base SAMYOK SANNYA and below-base coeng THO"
+    },
+    {
+      "id": "above_base_robat_sign",
+      "category": "abvf",
+      "text": "\u1780\u17cc",
+      "codepoints": ["U+1780", "U+17CC"],
+      "scripts": ["Khmer"],
+      "notes": "Above-base sign ROBAT (abvf)"
+    },
+    {
+      "id": "split_vowel_oe",
+      "category": "split_vowel",
+      "text": "\u179f\u17be",
+      "codepoints": ["U+179F", "U+17BE"],
+      "scripts": ["Khmer"],
+      "notes": "Two-part split vowel OE (U+17BE) decomposing into pre-base and above-base parts"
+    },
+    {
+      "id": "split_vowel_au",
+      "category": "split_vowel",
+      "text": "\u179f\u17c5",
+      "codepoints": ["U+179F", "U+17C5"],
+      "scripts": ["Khmer"],
+      "notes": "Two-part split vowel AU (U+17C5) decomposing into pre-base and post-base parts"
+    },
+    {
+      "id": "gpos_above_below_marks",
+      "category": "gpos_mark",
+      "text": "\u179f\u17bd\u179f\u17d2\u178f\u17b8",
+      "codepoints": ["U+179F", "U+17BD", "U+179F", "U+17D2", "U+178F", "U+17B8"],
+      "scripts": ["Khmer"],
+      "notes": "Below-base vowel UA, below-base coeng TA, and above-base vowel II (blwm/abvm)"
+    },
+    {
+      "id": "register_shifter_zwnj",
+      "category": "zwnj",
+      "text": "\u1794\u17c9\u200c\u17b8",
+      "codepoints": ["U+1794", "U+17C9", "U+200C", "U+17B8"],
+      "scripts": ["Khmer"],
+      "notes": "Register shifter MUUSIKATOAN with ZWNJ before above-base vowel II"
+    },
+    {
+      "id": "double_subscript",
+      "category": "blwf",
+      "text": "\u179f\u17d2\u178f\u17d2\u179a\u17b8",
+      "codepoints": ["U+179F", "U+17D2", "U+178F", "U+17D2", "U+179A", "U+17B8"],
+      "scripts": ["Khmer"],
+      "notes": "Double subscript cluster (coeng TA + coeng RO) with vowel II"
+    },
+    {
+      "id": "dotted_circle_invalid",
+      "category": "invalid_cluster",
+      "text": "\u25cc\u17bb",
+      "codepoints": ["U+25CC", "U+17BB"],
+      "scripts": ["Khmer"],
+      "notes": "Dotted circle with below-base vowel U"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ Related documents: [`architecture.md`](architecture.md),
 | 1 | Research | Complete | `research.md`, `windows-font-architecture.md`, `compatibility.md` |
 | 2 | Architecture and review | Complete, pending approval | `architecture.md`, `technical-decisions.md`, this document |
 | 2b | Open investigations | Partially complete (read-only local & font investigations done; VM & native review items open) | Answers to the questions that block implementation tasks (section 2) |
-| 3 | Implementation | In progress — tasks 3.1–3.6 complete | All tasks in section 3 with their acceptance criteria met |
+| 3 | Implementation | In progress — tasks 3.1–3.7 complete | All tasks in section 3 with their acceptance criteria met |
 | 4 | Hardening and release | Not started | Validation on clean virtual machines; documentation complete |
 
 Phase 2b can run in parallel with the early Phase 3 tasks, because those tasks are pure
@@ -107,7 +107,7 @@ IDs 0, 13 and 14; a regular and a bold instance form one style-linked family; su
 keeps every Khmer glyph and its lookups; an operation that is not in the allowed list is
 rejected.
 
-### 3.7 Shaping comparison (font workflow step 6)
+### 3.7 Shaping comparison (font workflow step 6) (Implemented; pending I5/I9 sign-off)
 
 - Implement `shaping.py` with `uharfbuzz`.
 - Add the Khmer test corpus as a data file (reviewed under I9).

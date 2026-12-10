@@ -343,3 +343,91 @@ class ProcessReport:
             "output_glyph_count": self.output_glyph_count,
             "tool_versions": dict(self.tool_versions),
         }
+
+
+@dataclass(frozen=True)
+class ShapedGlyph:
+    """Single shaped glyph output from HarfBuzz."""
+
+    glyph_id: int
+    glyph_name: str
+    cluster: int
+    x_advance: int
+    y_advance: int
+    x_offset: int
+    y_offset: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class ShapedRun:
+    """Shaped glyph sequence for one text string."""
+
+    text: str
+    upem: int
+    glyphs: tuple[ShapedGlyph, ...]
+    has_notdef: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "text": self.text,
+            "upem": self.upem,
+            "has_notdef": self.has_notdef,
+            "glyphs": [g.to_dict() for g in self.glyphs],
+        }
+
+
+@dataclass(frozen=True)
+class ShapingCaseComparison:
+    """Comparison between source and produced font shaping for one corpus case."""
+
+    case_id: str
+    category: str
+    text: str
+    matched: bool
+    reason: str | None
+    max_position_delta: float
+    source_run: ShapedRun
+    target_run: ShapedRun
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "case_id": self.case_id,
+            "category": self.category,
+            "text": self.text,
+            "matched": self.matched,
+            "reason": self.reason,
+            "max_position_delta": self.max_position_delta,
+            "source_run": self.source_run.to_dict(),
+            "target_run": self.target_run.to_dict(),
+        }
+
+
+@dataclass(frozen=True)
+class ShapingReport:
+    """Complete HarfBuzz shaping verification report (architecture.md, section 7.6)."""
+
+    uharfbuzz_version: str
+    corpus_name: str
+    corpus_reviewed: bool
+    position_tolerance_units: int
+    total_cases: int
+    passed_cases: int
+    failed_cases: int
+    passed: bool
+    cases: tuple[ShapingCaseComparison, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "uharfbuzz_version": self.uharfbuzz_version,
+            "corpus_name": self.corpus_name,
+            "corpus_reviewed": self.corpus_reviewed,
+            "position_tolerance_units": self.position_tolerance_units,
+            "total_cases": self.total_cases,
+            "passed_cases": self.passed_cases,
+            "failed_cases": self.failed_cases,
+            "passed": self.passed,
+            "cases": [c.to_dict() for c in self.cases],
+        }

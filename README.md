@@ -2,14 +2,14 @@
 
 Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.6** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, read-only CLI commands `inspect` and `validate`, and the font processing pipeline under `khmerfonts/fontengine/process/`). Shaping comparison, build/export, and PowerShell Windows management (tasks 3.7+) are not yet implemented.
+> **Current status:** Phase 3 tasks **3.1–3.7** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, read-only CLI commands `inspect` and `validate`, font processing pipeline under `khmerfonts/fontengine/process/`, and HarfBuzz shaping verification in `khmerfonts/fontengine/shaping.py`). Build/export (`3.8`) and PowerShell Windows management (`3.9+`) are not yet implemented.
 
 ## Architecture & Constraints
 
 This implementation follows [`docs/architecture.md`](docs/architecture.md) and [`docs/technical-decisions.md`](docs/technical-decisions.md):
 
 - **Read-only inspection:** `inspect` and `validate` never modify font files, the Windows Registry, or system font directories.
-- **Minimal dependencies:** Runtime requires Python `>= 3.11` and `fonttools`. Development tests require `pytest`.
+- **Minimal dependencies:** Runtime requires Python `>= 3.11` and `fonttools`. HarfBuzz shaping verification (`[shaping]` extra) requires `uharfbuzz`. Development tests require `pytest`.
 - **Authoritative Unicode data:** [`data/khmer-codepoints.json`](data/khmer-codepoints.json) is generated from Python's built-in `unicodedata` module and partitioned into `required`, `recommended`, and `optional` severity groups.
 
 ## Installation (Development)

@@ -14,7 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 shaping = [
-    "uharfbuzz>=0.39.0",
+    "uharfbuzz==0.57.0",
 ]
 dev = [
     "pytest==9.0.3",
