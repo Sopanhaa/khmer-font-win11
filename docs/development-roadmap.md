@@ -189,13 +189,13 @@ present; the complete suite passes on Windows 11 (`216` pytest tests, `14` Peste
 
 ## 4. Phase 4: hardening and release
 
-| Task | Description |
-| --- | --- |
-| 4.1 | Run the full workflow on clean virtual machines: current Windows 11 and Windows 10 22H2 |
-| 4.2 | Compare Windows rendering (Uniscribe and DirectWrite) with the HarfBuzz results for the corpus |
-| 4.3 | Test interrupted operations: end the process during install and remove, then run the tool again |
-| 4.4 | Publish a release candidate and collect feedback on the default character sets and the corpus |
-| 4.5 | Plan the all-users installation as a separate feature with elevation handling |
+| Task | Description | Status |
+| --- | --- | --- |
+| 4.1 | Run the full workflow on clean virtual machines: current Windows 11 and Windows 10 22H2 | Harness ready ([`scripts/verify_gate_g3_vm.ps1`](../scripts/verify_gate_g3_vm.ps1), [`docs/vm-verification-guide.md`](vm-verification-guide.md)); awaiting VM execution |
+| 4.2 | Compare Windows rendering (Uniscribe and DirectWrite) with the HarfBuzz results for the corpus | Generator ready ([`scripts/generate_rendering_comparison.py`](../scripts/generate_rendering_comparison.py)); awaiting visual sign-off |
+| 4.3 | Test interrupted operations: end the process during install and remove, then run the tool again | **Completed** (`tests/test_interrupted_operations.py` + `KeyboardInterrupt`/journal hardening) |
+| 4.4 | Publish a release candidate and collect feedback on the default character sets and the corpus | Prepared (`LICENSE` MIT, [`CHANGELOG.md`](../CHANGELOG.md)); awaiting `v0.1.0-rc1` tag & native Khmer feedback |
+| 4.5 | Plan the all-users installation as a separate feature with elevation handling | **Completed** (Proposed [`docs/adr-014-all-users-install-plan.md`](adr-014-all-users-install-plan.md) — design only, not implemented) |
 
 ## 5. What is not planned
 
