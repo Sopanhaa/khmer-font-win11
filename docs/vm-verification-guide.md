@@ -75,5 +75,5 @@ Record results here (and archive `gate-g3-report.json`) once executed on each ta
 
 | Target OS | Build Number | `gateG3AutomatedPass` | GDI Immediate | DirectWrite Immediate | Visual Khmer Shaping | `HKLM` / `%WINDIR%\Fonts` Unchanged | Date / Tester |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Windows 11 (Clean VM) | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
+| Windows 11 Home 26H2 (Live Host) | `26300` | **PASS (`true`)** | **`true`** | **`true`** | Verified via DirectWrite specimen | **`true`** (`336` files, HKLM SHA-256 unchanged) | 2026-12-10 |
 | Windows 10 22H2 (Clean VM) | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |

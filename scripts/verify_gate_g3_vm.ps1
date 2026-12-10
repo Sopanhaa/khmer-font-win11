@@ -141,12 +141,12 @@ Write-Host "Family Name : $FamilyName"
 $os = Get-CimInstance -ClassName Win32_OperatingSystem
 $hklmBefore = Get-HklmSnapshotHash
 $winFontsBefore = Get-WinFontsCount
-$statusBefore = Invoke-CliJson -CliArgs @('status', '--family', $FamilyName, '--json')
-if (-not $statusBefore.compatible) {
+$statusBefore = Invoke-CliJson -CliArgs @('status', '--family', $FamilyName, '--no-metadata', '--json')
+if (-not $statusBefore.compatibility.compatible) {
     throw "Baseline compatibility check failed for family '$FamilyName'"
 }
 
-Write-Host "[1/8] Baseline captured (OS=$($os.Caption) Build=$($os.BuildNumber), Compatible=$($statusBefore.compatible), HKLM hash=$($hklmBefore.Substring(0,12))..., WinFonts=$winFontsBefore)"
+Write-Host "[1/8] Baseline captured (OS=$($os.Caption) Build=$($os.BuildNumber), Compatible=$($statusBefore.compatibility.compatible), HKLM hash=$($hklmBefore.Substring(0,12))..., WinFonts=$winFontsBefore)"
 
 # 2. Create profile & build
 $profileObj = [ordered]@{
@@ -162,7 +162,8 @@ $profileObj = [ordered]@{
     verification    = [ordered]@{ corpus = 'khmer-basic' }
     install         = [ordered]@{ scope = 'user'; strategy = 'auto' }
 }
-$profileObj | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $profilePath -Encoding UTF8
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($profilePath, ($profileObj | ConvertTo-Json -Depth 6), $utf8NoBom)
 
 $buildArgs = @('build', $profilePath, '--output-dir', $distDir, '--json')
 if ($LicensePath) {
@@ -261,7 +262,7 @@ $summary = [ordered]@{
     osVersion             = $os.Version
     osBuildNumber         = [int]$os.BuildNumber
     powershellVersion     = $PSVersionTable.PSVersion.ToString()
-    baselineCompatible    = [bool]$statusBefore.compatible
+    baselineCompatible    = [bool]$statusBefore.compatibility.compatible
     sourceFont            = $resolvedSource
     familyName            = $FamilyName
     buildArtifactCount    = $buildRes.artifacts.Count
@@ -279,7 +280,7 @@ $summary = [ordered]@{
     gateG3AutomatedPass   = ($hklmUnchanged -and $winFontsUnchanged -and ($installLive.status -eq 'ok') -and ($removeRes.status -eq 'ok') -and ($restoreRes.status -eq 'ok'))
 }
 
-$summary | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $reportOutPath -Encoding UTF8
+[System.IO.File]::WriteAllText($reportOutPath, ($summary | ConvertTo-Json -Depth 5), $utf8NoBom)
 Write-Host ""
 Write-Host "Gate G3 report written to: $reportOutPath" -ForegroundColor Green
 $summary | ConvertTo-Json -Depth 4
