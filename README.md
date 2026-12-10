@@ -1,115 +1,115 @@
 # Khmer-System-Fonts-Win11
 
-Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
+A safe, open-source toolkit for inspecting, validating, building, and installing **Khmer OpenType fonts** on Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.13** and Phase 4 hardening tools (**4.1** VM harness, **4.2** DirectWrite vs. HarfBuzz comparison generator, **4.3** interrupted-operation hardening) are implemented, and the repository is licensed under the **MIT License** ([`LICENSE`](LICENSE)). Gate G3 live Windows 11/10 VM verification and native Khmer review remain before public v1.0 release (see [`docs/release-readiness-report.md`](docs/release-readiness-report.md)).
+- **1-command install** from any `.ttf` or `.otf` font (auto-instances Regular/Bold from variable fonts, checks licenses, verifies Khmer shaping with HarfBuzz, and installs safely).
+- **Safe by default:** dry-run preview before making changes, per-user installation (no admin required), SHA-256 verification, and automatic rollback on failure.
+- **Non-destructive:** never replaces or modifies Windows system fonts (`C:\Windows\Fonts` / Microsoft UI fonts).
 
-## Architecture & Constraints
+---
 
-This implementation follows [`docs/architecture.md`](docs/architecture.md) and [`docs/technical-decisions.md`](docs/technical-decisions.md):
+## Quick Start
 
-- **Read-only inspection:** `inspect` and `validate` never modify font files, the Windows Registry, or system font directories.
-- **Minimal dependencies:** Runtime requires Python `>= 3.11` and `fonttools`. HarfBuzz shaping verification (`[shaping]` extra) requires `uharfbuzz`. Development tests require `pytest`.
-- **Authoritative Unicode data:** [`data/khmer-codepoints.json`](data/khmer-codepoints.json) is generated from Python's built-in `unicodedata` module and partitioned into `required`, `recommended`, and `optional` severity groups.
+### 1. Requirements
+- **Windows 11** (or Windows 10 1809+) with built-in Windows PowerShell 5.1+
+- **Python 3.11+**
 
-## Installation (Development)
-
+### 2. Install the Tool
 ```powershell
+git clone https://github.com/Sopanhaa/Khmer-System-Fonts-Win11.git
+cd Khmer-System-Fonts-Win11
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install -e ".[shaping]"
 ```
 
-## CLI Usage
-
-Inspect a `.ttf` or `.otf` font (metadata, Khmer Unicode coverage, and `GSUB`/`GPOS`/`GDEF` summary):
+### 3. Install a Khmer Font in 1 Command
+Download a Khmer font (for example, [Noto Sans Khmer](https://fonts.google.com/noto/specimen/Noto+Sans+Khmer) under SIL OFL 1.1) and run:
 
 ```powershell
-khmerfonts inspect path\to\font.ttf
-khmerfonts inspect path\to\font.ttf --json
+# Preview what will be built and installed (dry-run, makes no changes)
+khmerfonts install "path\to\NotoSansKhmer-VariableFont_wdth,wght.ttf"
+
+# Build, verify Khmer shaping, and install for your Windows user account
+khmerfonts install "path\to\NotoSansKhmer-VariableFont_wdth,wght.ttf" --yes
 ```
 
-Validate a font against structural, Khmer coverage, and OpenType layout gates:
+Restart open apps (Notepad, Word, Edge, etc.) and select **`Khmer System Noto Sans Khmer`** (or your custom `--family` name) from the font picker.
 
-```powershell
-khmerfonts validate path\to\font.ttf
-khmerfonts validate path\to\font.ttf --json
-```
+---
 
-Validate a JSON build profile alongside inspection:
+## Common Commands
 
-```powershell
-khmerfonts --config config\profile.example.json inspect path\to\font.ttf
-```
+| Task | Command |
+| --- | --- |
+| **1-command install** (per-user) | `khmerfonts install path\to\font.ttf --yes` |
+| **Custom family name** | `khmerfonts install path\to\font.ttf --family "My Khmer Font" --yes` |
+| **All-users install** *(Admin prompt)* | `khmerfonts install path\to\font.ttf --scope machine --yes` |
+| **Check installed fonts & collisions** | `khmerfonts status` |
+| **Inspect font metadata & Khmer tables** | `khmerfonts inspect path\to\font.ttf` |
+| **Validate Khmer coverage & OpenType** | `khmerfonts validate path\to\font.ttf` |
+| **Build from a JSON profile** | `khmerfonts build config\profile.example.json` |
+| **Install from a build report** | `khmerfonts install out\build-report.json --yes` |
+| **Back up installed managed fonts** | `khmerfonts backup` |
+| **Restore from a backup** | `khmerfonts restore "%LOCALAPPDATA%\KhmerSystemFonts\backups\<id>" --yes` |
+| **Remove a managed font** | `khmerfonts remove "Khmer System Noto Sans Khmer" --yes` |
 
-Build, shape-verify, and export fonts from a JSON profile (writes only to the configured output directory):
+> Add `--json` to any command for structured JSON output.
 
-```powershell
-khmerfonts build config\profile.example.json
-khmerfonts build config\profile.example.json --subset --json
-```
+---
 
-Query Windows font environment, Khmer font inventory, and compatibility status (read-only):
+## Safety Guarantees
 
-```powershell
-khmerfonts status
-khmerfonts status --family "Khmer System Noto" --json
-```
+- **Dry-run by default:** `install`, `remove`, and `restore` only preview changes unless you pass `--yes`.
+- **System fonts protected:** Built-in Windows fonts (`Leelawadee UI`, `Khmer UI`, `Segoe UI`, etc.) are never overwritten, shadowed, or removed.
+- **License & RFN guard:** Preserves original font copyright/license metadata and blocks prohibited renaming of Reserved Font Names.
+- **HarfBuzz shaping verification:** Confirms Khmer OpenType shaping (`pref`, `blwf`, `abvf`, `pstf`, marks, split vowels) before exporting or installing.
+- **Manifest, journal & rollback:** Tracks every installed font with SHA-256 checksums, rolls back failed or Ctrl+C-interrupted installs, and refuses to remove files modified outside the tool.
 
-Plan (dry-run by default) or execute 1-command installation directly from a `.ttf`/`.otf` (or from `build-report.json`), plus backup, restore, and removal:
+---
 
-```powershell
-# 1-command build, verify, and install directly from a source font
-khmerfonts install path\to\NotoSansKhmer-VariableFont_wdth,wght.ttf --yes
-
-# Or install from an existing build-report.json
-khmerfonts install out\build-report.json
-khmerfonts install out\build-report.json --yes
-khmerfonts install out\build-report.json --scope machine --yes   # elevated all-users (ADR-014)
-khmerfonts backup --family "Khmer System Noto"
-khmerfonts restore "%LOCALAPPDATA%\KhmerSystemFonts\backups\<timestamp>" --yes
-khmerfonts remove "Khmer System Noto" --yes
-khmerfonts remove "Khmer System Noto" --scope machine --yes      # elevated all-users (ADR-014)
-```
-
-### Exit Codes
+## Exit Codes
 
 | Code | Meaning |
 | --- | --- |
 | `0` | Success |
 | `1` | Invalid CLI arguments, configuration error, or font load failure |
 | `2` | Font failed validation (structural, Khmer coverage, or OpenType layout) |
-| `3` | Build or export failed |
+| `3` | Build or export failed (including RFN / name collision) |
 | `4` | HarfBuzz shaping verification failed |
 | `5` | Windows or PowerShell environment not supported |
-| `6` | System operation failed (or rolled back) |
-| `7` | System operation left state needing attention |
+| `6` | System operation failed, rolled back, or missing elevation (`ELEVATION_REQUIRED`) |
+| `7` | Interrupted operation needs attention (`journal.json`) |
+
+---
 
 ## Documentation
 
-- [`docs/user-guide.md`](docs/user-guide.md) — installation, CLI commands, dry-run/confirmation, backup/restore, safety limits, and troubleshooting.
-- [`docs/developer-guide.md`](docs/developer-guide.md) — architecture, processing pipeline, HarfBuzz shaping, PowerShell bridge, manifest/journal, and testing.
-- [`docs/architecture.md`](docs/architecture.md) · [`docs/technical-decisions.md`](docs/technical-decisions.md) · [`docs/development-roadmap.md`](docs/development-roadmap.md)
-- [`docs/font-layout-analysis.md`](docs/font-layout-analysis.md) · [`docs/khmer-character-review.md`](docs/khmer-character-review.md)
-- [`docs/release-readiness-report.md`](docs/release-readiness-report.md) — Phase 3.13 test results, Gate G3 status, and release-readiness recommendation.
-- [`docs/vm-verification-guide.md`](docs/vm-verification-guide.md) — Phase 4.1 / Gate G3 clean Windows VM verification checklist and harness ([`scripts/verify_gate_g3_vm.ps1`](scripts/verify_gate_g3_vm.ps1)).
+- **Users:** [`docs/user-guide.md`](docs/user-guide.md) — full step-by-step usage, backup/restore, and troubleshooting.
+- **Developers:** [`docs/developer-guide.md`](docs/developer-guide.md) — architecture, processing pipeline, PowerShell bridge, and contributing.
+- **Design & Research:** [`docs/architecture.md`](docs/architecture.md) · [`docs/technical-decisions.md`](docs/technical-decisions.md) · [`docs/adr-014-all-users-install-plan.md`](docs/adr-014-all-users-install-plan.md) · [`docs/font-layout-analysis.md`](docs/font-layout-analysis.md) · [`docs/khmer-character-review.md`](docs/khmer-character-review.md)
+- **Verification & Releases:** [`docs/vm-verification-guide.md`](docs/vm-verification-guide.md) · [`docs/release-readiness-report.md`](docs/release-readiness-report.md) · [`CHANGELOG.md`](CHANGELOG.md)
 
-## Licensing
+---
 
-- **Project license:** MIT License — see [`LICENSE`](LICENSE).
-- Third-party dependency, UCD, and candidate font notices are recorded in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
-
-## Running Tests
+## Running Tests (Developers)
 
 ```powershell
-# Python unit and integration tests (real-font tests auto-skip if Noto Sans Khmer is absent)
+pip install -e ".[dev,shaping]"
+
+# Python unit & integration tests (real-font tests auto-skip if Noto Sans Khmer is absent)
 pytest -v
 
 # Include opt-in real Windows PowerShell -WhatIf test
 $env:KHMERFONTS_RUN_WINDOWS_WHATIF='1'; pytest -v
 
-# PowerShell module tests (Windows PowerShell 5.1 + pre-installed Pester 3.4.0)
+# PowerShell module tests (Windows PowerShell 5.1 + built-in Pester 3.4.0)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'Import-Module Pester; Invoke-Pester -Script tests\ps\KhmerFontSystem.Tests.ps1 -EnableExit'
 ```
 
-Unit tests generate synthetic TTF, OTF (CFF), and variable fonts in memory/temporary directories using `fontTools.fontBuilder.FontBuilder` without touching any system fonts or registry entries.
+---
+
+## License
+
+- **Codebase:** Licensed under the **MIT License** — see [`LICENSE`](LICENSE).
+- **Third-party notices:** See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). External source fonts processed by this tool remain under their own licenses (e.g., SIL OFL 1.1 for Noto Sans Khmer).
