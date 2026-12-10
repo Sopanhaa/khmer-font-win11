@@ -29,3 +29,7 @@ include = ["khmerfonts*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "integration: tests requiring real external Khmer fonts (skipped when absent)",
+    "windows_whatif: opt-in tests exercising ps/kfs.ps1 in -WhatIf mode on Windows",
+]

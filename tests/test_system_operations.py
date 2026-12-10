@@ -80,6 +80,31 @@ class FakeWindowsEnvironment:
             resp_path.write_text(json.dumps(payload), encoding="utf-8")
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
+        if op == "Get-Inventory":
+            regs = [
+                {
+                    "scope": "user",
+                    "registryName": name,
+                    "filePath": fpath,
+                    "fileExists": Path(fpath).is_file(),
+                }
+                for name, fpath in self.hkcu_regs.items()
+            ]
+            payload = {
+                "status": "ok",
+                "operation": op,
+                "data": {
+                    "systemFontDir": r"C:\Windows\Fonts",
+                    "userFontDir": str(self.user_dir),
+                    "systemFiles": [],
+                    "userFiles": [{"name": p.name} for p in self.user_dir.iterdir() if p.is_file()],
+                    "registrations": regs,
+                },
+                "errors": [],
+            }
+            resp_path.write_text(json.dumps(payload), encoding="utf-8")
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
         if op == "Install-Font":
             self.install_calls += 1
             if self.fail_on_install_call == self.install_calls:

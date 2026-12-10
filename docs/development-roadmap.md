@@ -175,15 +175,17 @@ files whose hash does not match.
 Acceptance criteria: a new user can go from a source font to an installed font using
 only the user guide.
 
-### 3.13 Test suite completion
+### 3.13 Test suite completion (Implemented)
 
-- Add the integration tests that need a real Khmer font (skipped when absent).
-- Add the opt-in test that runs the PowerShell entry script in `-WhatIf` mode on a real
-  system.
-- Decide after I8 whether a PowerShell test framework is used.
+- Added real-font integration tests for `Noto Sans Khmer v2.004` (`tests/test_integration_noto.py`, skipped cleanly when the font is absent), covering inspect/validate, static instancing, renaming, HarfBuzz shaping, build reproducibility, full install/inventory/backup/remove/restore lifecycle, and safety/failure cases.
+- Added the opt-in Windows `-WhatIf` test (`KHMERFONTS_RUN_WINDOWS_WHATIF=1`) invoking `ps/kfs.ps1` without modifying live state.
+- Evaluated and adopted pre-installed **Pester 3.4.0** on Windows PowerShell 5.1 (`tests/ps/KhmerFontSystem.Tests.ps1`, 14 passing tests).
+- Produced [`docs/release-readiness-report.md`](release-readiness-report.md).
 
 Acceptance criteria: the unit tests pass on a clean checkout without any font file
-present; the complete suite passes on Windows 11.
+present; the complete suite passes on Windows 11 (`216` pytest tests, `14` Pester tests,
+`ruff`, and `mypy` clean). Gate G3 (live Windows 11 VM install/remove) and project
+`LICENSE` approval remain tracked for Phase 4.
 
 ## 4. Phase 4: hardening and release
 

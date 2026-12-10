@@ -2,7 +2,7 @@
 
 Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.12** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, `remove`, `backup`, and `restore`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, per-user install/remove, backup/restore, and documentation/third-party notices). Project `LICENSE` selection and test suite completion (`3.13`) remain.
+> **Current status:** Phase 3 tasks **3.1–3.13** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, `remove`, `backup`, and `restore`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, per-user install/remove, backup/restore, documentation/third-party notices, and integration/Pester test suite). Ready for Phase 4 hardening; project `LICENSE` approval and Gate G3 live Windows 11 VM verification remain before public v1.0 release (see [`docs/release-readiness-report.md`](docs/release-readiness-report.md)).
 
 ## Architecture & Constraints
 
@@ -85,6 +85,7 @@ khmerfonts remove "Khmer System Noto" --yes
 - [`docs/developer-guide.md`](docs/developer-guide.md) — architecture, processing pipeline, HarfBuzz shaping, PowerShell bridge, manifest/journal, and testing.
 - [`docs/architecture.md`](docs/architecture.md) · [`docs/technical-decisions.md`](docs/technical-decisions.md) · [`docs/development-roadmap.md`](docs/development-roadmap.md)
 - [`docs/font-layout-analysis.md`](docs/font-layout-analysis.md) · [`docs/khmer-character-review.md`](docs/khmer-character-review.md)
+- [`docs/release-readiness-report.md`](docs/release-readiness-report.md) — Phase 3.13 test results, Gate G3 status, and release-readiness recommendation.
 
 ## Licensing
 
@@ -94,7 +95,14 @@ khmerfonts remove "Khmer System Noto" --yes
 ## Running Tests
 
 ```powershell
+# Python unit and integration tests (real-font tests auto-skip if Noto Sans Khmer is absent)
 pytest -v
+
+# Include opt-in real Windows PowerShell -WhatIf test
+$env:KHMERFONTS_RUN_WINDOWS_WHATIF='1'; pytest -v
+
+# PowerShell module tests (Windows PowerShell 5.1 + pre-installed Pester 3.4.0)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'Import-Module Pester; Invoke-Pester -Script tests\ps\KhmerFontSystem.Tests.ps1 -EnableExit'
 ```
 
 Unit tests generate synthetic TTF, OTF (CFF), and variable fonts in memory/temporary directories using `fontTools.fontBuilder.FontBuilder` without touching any system fonts or registry entries.
