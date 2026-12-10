@@ -6,14 +6,16 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 from typing import NoReturn, TextIO
 
 from khmerfonts import __version__
 from khmerfonts.config import load_config
 from khmerfonts.errors import KhmerFontsError, ValidationError
 from khmerfonts.fontengine import analyze_font
+from khmerfonts.fontengine.build import build_from_config
 from khmerfonts.logging_setup import get_logger, setup_logging
-from khmerfonts.model import InspectionReport
+from khmerfonts.model import BuildReport, InspectionReport
 
 logger = get_logger(__name__)
 
@@ -74,6 +76,40 @@ def build_parser() -> argparse.ArgumentParser:
             help="Emit structured JSON output to stdout.",
         )
 
+    build_sub = subparsers.add_parser(
+        "build",
+        help="Build, shape-verify, and export Khmer fonts from a JSON profile.",
+    )
+    build_sub.add_argument("profile_path", help="Path to a build profile JSON file.")
+    build_sub.add_argument(
+        "--output-dir",
+        default=None,
+        help="Override outputDirectory from the profile.",
+    )
+    build_sub.add_argument(
+        "--subset",
+        action="store_true",
+        help="Enable optional script subsetting using profile keepScripts.",
+    )
+    build_sub.add_argument(
+        "--license",
+        action="append",
+        default=[],
+        help="Accompanying licence file(s) for RFN verification.",
+    )
+    build_sub.add_argument(
+        "--font-number",
+        type=int,
+        default=None,
+        help="0-based font index when building from a .ttc/.otc collection.",
+    )
+    build_sub.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Emit structured JSON output to stdout.",
+    )
+
     return parser
 
 
@@ -92,6 +128,21 @@ def main(
     setup_logging(level=args.log_level)
 
     try:
+        if args.command == "build":
+            cfg = load_config(args.profile_path)
+            build_report = build_from_config(
+                cfg,
+                output_dir=args.output_dir,
+                subset=args.subset,
+                license_files=tuple(Path(p) for p in args.license),
+                font_number=args.font_number,
+            )
+            if args.as_json:
+                print(json.dumps(build_report.to_dict(), indent=2), file=out)
+            else:
+                print(_format_build_report(build_report), file=out)
+            return EXIT_SUCCESS
+
         if args.config is not None:
             load_config(args.config)
 
@@ -194,6 +245,25 @@ def _format_text_report(report: InspectionReport) -> str:
             f"  [{issue.severity.upper()}] {issue.code}: {issue.message}{detail}"
         )
 
+    return "\n".join(lines)
+
+
+def _format_build_report(report: BuildReport) -> str:
+    lines: list[str] = [
+        f"Build Status: {report.status.upper()}",
+        f"Source: {report.source_path} (sha256={report.source_sha256[:12]})",
+        f"Family: {report.family_name}",
+        f"Output Directory: {report.output_directory}",
+        f"Operations: {', '.join(report.operations)}",
+        f"Artifacts ({len(report.artifacts)}):",
+    ]
+    for art in report.artifacts:
+        lines.append(
+            f"  - {art.style}: {art.output_path} "
+            f"(sha256={art.output_sha256[:12]}, "
+            f"shaping={art.shaping.passed_cases}/{art.shaping.total_cases})"
+        )
+    lines.append(f"Report: {report.report_path}")
     return "\n".join(lines)
 
 

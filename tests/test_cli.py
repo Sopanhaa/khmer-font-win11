@@ -104,3 +104,90 @@ def test_cli_invalid_config_and_arguments_exit_code_1(
         assert exc.code == 1
     else:
         raise AssertionError("Expected SystemExit on invalid CLI subcommand")
+
+
+def test_cli_build_succeeds_and_writes_artifacts(
+    variable_source_path: Path, tmp_path: Path
+) -> None:
+    out_dir = tmp_path / "cli_out"
+    corpus_file = tmp_path / "corpus.json"
+    corpus_file.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "corpusName": "synthetic-cli",
+                "reviewedByNative": False,
+                "cases": [
+                    {"id": "ka", "category": "base", "text": "\u1780", "scripts": ["Khmer"]},
+                    {
+                        "id": "pref_ro",
+                        "category": "pref",
+                        "text": "\u178f\u17d2\u179a",
+                        "scripts": ["Khmer"],
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    profile = tmp_path / "profile.json"
+    profile.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "source": str(variable_source_path),
+                "outputDirectory": str(out_dir),
+                "familyName": "Khmer System CLI",
+                "instances": [
+                    {"name": "Regular", "axes": {"wght": 400, "wdth": 100}},
+                    {"name": "Bold", "axes": {"wght": 700, "wdth": 100}},
+                ],
+                "keepScripts": ["Khmer", "Latin"],
+                "verification": {"corpus": str(corpus_file)},
+                "install": {"scope": "user", "strategy": "auto"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    out = io.StringIO()
+    err = io.StringIO()
+    rc = main(["build", str(profile), "--json"], stdout=out, stderr=err)
+    assert rc == 0
+    payload = json.loads(out.getvalue())
+    assert payload["status"] == "ok"
+    assert len(payload["artifacts"]) == 2
+    assert (out_dir / "KhmerSystemCLI-Regular.ttf").is_file()
+    assert (out_dir / "KhmerSystemCLI-Bold.ttf").is_file()
+    assert (out_dir / "build-report.json").is_file()
+
+
+def test_cli_build_failure_exit_codes(
+    static_source_path: Path, tmp_path: Path
+) -> None:
+    # Bad config -> exit 1
+    rc_bad_cfg = main(
+        ["build", str(tmp_path / "missing.json")],
+        stdout=io.StringIO(),
+        stderr=io.StringIO(),
+    )
+    assert rc_bad_cfg == 1
+
+    # Collision with Windows family -> BuildError -> exit 3
+    bad_profile = tmp_path / "collision.json"
+    bad_profile.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "source": str(static_source_path),
+                "outputDirectory": str(tmp_path / "out_fail"),
+                "familyName": "Leelawadee UI",
+            }
+        ),
+        encoding="utf-8",
+    )
+    out = io.StringIO()
+    rc_build_err = main(["build", str(bad_profile), "--json"], stdout=out, stderr=io.StringIO())
+    assert rc_build_err == 3
+    err_payload = json.loads(out.getvalue())
+    assert err_payload["error"]["code"] == "NAME_COLLISION"

@@ -431,3 +431,57 @@ class ShapingReport:
             "passed": self.passed,
             "cases": [c.to_dict() for c in self.cases],
         }
+
+
+@dataclass(frozen=True)
+class BuildArtifact:
+    """One exported font file and its validation/shaping reports."""
+
+    style: str
+    output_path: str
+    output_sha256: str
+    font_info: FontInfo
+    process: ProcessReport
+    shaping: ShapingReport
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "style": self.style,
+            "output_path": self.output_path,
+            "output_sha256": self.output_sha256,
+            "font_info": self.font_info.to_dict(),
+            "process": self.process.to_dict(),
+            "shaping": self.shaping.to_dict(),
+        }
+
+
+@dataclass(frozen=True)
+class BuildReport:
+    """Complete build-report.json payload (architecture.md, section 7.7)."""
+
+    status: Literal["ok", "failed"]
+    source_path: str
+    source_sha256: str
+    source_info: FontInfo | None
+    family_name: str
+    output_directory: str
+    operations: tuple[str, ...]
+    artifacts: tuple[BuildArtifact, ...]
+    report_path: str
+    tool_versions: dict[str, str]
+    error: dict[str, Any] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "source_path": self.source_path,
+            "source_sha256": self.source_sha256,
+            "source_info": self.source_info.to_dict() if self.source_info else None,
+            "family_name": self.family_name,
+            "output_directory": self.output_directory,
+            "operations": list(self.operations),
+            "artifacts": [artifact.to_dict() for artifact in self.artifacts],
+            "report_path": self.report_path,
+            "tool_versions": dict(self.tool_versions),
+            "error": self.error,
+        }

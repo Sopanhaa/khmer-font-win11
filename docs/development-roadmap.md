@@ -16,7 +16,7 @@ Related documents: [`architecture.md`](architecture.md),
 | 1 | Research | Complete | `research.md`, `windows-font-architecture.md`, `compatibility.md` |
 | 2 | Architecture and review | Complete, pending approval | `architecture.md`, `technical-decisions.md`, this document |
 | 2b | Open investigations | Partially complete (read-only local & font investigations done; VM & native review items open) | Answers to the questions that block implementation tasks (section 2) |
-| 3 | Implementation | In progress — tasks 3.1–3.7 complete | All tasks in section 3 with their acceptance criteria met |
+| 3 | Implementation | In progress — tasks 3.1–3.8 complete (Gate G2 verified) | All tasks in section 3 with their acceptance criteria met |
 | 4 | Hardening and release | Not started | Validation on clean virtual machines; documentation complete |
 
 Phase 2b can run in parallel with the early Phase 3 tasks, because those tasks are pure
@@ -116,7 +116,7 @@ Acceptance criteria: a font and an unchanged copy of it compare as equal; a font
 Khmer lookup is deliberately damaged compares as different and blocks the export; a
 missing `uharfbuzz` installation produces a clear error.
 
-### 3.8 Build command and export (font workflow steps 6 and 7)
+### 3.8 Build command and export (font workflow steps 6 and 7) (Implemented)
 
 - Implement `build.py` and `export.py`: temporary file, reload, full validation, atomic
   rename, `build-report.json` with SHA-256 and tool versions.
