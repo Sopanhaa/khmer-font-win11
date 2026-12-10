@@ -292,7 +292,12 @@ def install_from_build_report(
             journal_entry=completed_journal,
         )
 
-    except Exception as exc:
+    except BaseException as exc:
+        err_msg = (
+            "Operation interrupted by user (KeyboardInterrupt)"
+            if isinstance(exc, KeyboardInterrupt)
+            else str(exc)
+        )
         rollback_errors: list[str] = []
         for entry in reversed(installed_entries):
             try:
@@ -320,7 +325,7 @@ def install_from_build_report(
                 target_family=family_name,
                 planned_changes=tuple(planned_changes),
                 completed_changes=tuple(completed_changes),
-                errors=(str(exc), *rollback_errors),
+                errors=(err_msg, *rollback_errors),
                 target_entries=planned_journal.target_entries,
             )
             upsert_journal_entry(needs_attn, state_dir)
@@ -338,14 +343,14 @@ def install_from_build_report(
             target_family=family_name,
             planned_changes=tuple(planned_changes),
             completed_changes=tuple(completed_changes),
-            errors=(str(exc),),
+            errors=(err_msg,),
             target_entries=planned_journal.target_entries,
         )
         upsert_journal_entry(rolled_back, state_dir)
         if isinstance(exc, SystemOperationError):
             raise
         raise SystemOperationError(
-            f"Installation failed and was rolled back: {exc}",
+            f"Installation failed and was rolled back: {err_msg}",
             code="INSTALL_ROLLED_BACK",
             detail=op_id,
         ) from exc
@@ -479,7 +484,12 @@ def remove_installed_font(
             manifest_entries=tuple(removed_entries),
             journal_entry=completed_journal,
         )
-    except Exception as exc:
+    except BaseException as exc:
+        err_msg = (
+            "Operation interrupted by user (KeyboardInterrupt)"
+            if isinstance(exc, KeyboardInterrupt)
+            else str(exc)
+        )
         needs_attn = JournalEntry(
             operation_id=op_id,
             operation="remove",
@@ -488,12 +498,44 @@ def remove_installed_font(
             target_family=family_label,
             planned_changes=tuple(planned_changes),
             completed_changes=tuple(completed_changes),
-            errors=(str(exc),),
+            errors=(err_msg,),
             target_entries=planned_journal.target_entries,
         )
         upsert_journal_entry(needs_attn, state_dir)
         raise RollbackRequiredError(
-            f"Removal failed and left system needing attention: {exc}",
+            f"Removal failed and left system needing attention: {err_msg}",
             code="REMOVE_NEEDS_ATTENTION",
             detail=op_id,
         ) from exc
+
+
+def inspect_pending_journal(state_dir: Path | None = None) -> list[dict[str, Any]]:
+    """Read-only diagnostic summary of interrupted/unresolved journal entries against disk & manifest."""
+    manifest_ids = {entry.entry_id for entry in load_manifest(state_dir)}
+    reports: list[dict[str, Any]] = []
+    for pending in pending_journal_entries(state_dir):
+        targets: list[dict[str, Any]] = []
+        for target in pending.target_entries:
+            fpath = str(target.get("file_path", ""))
+            entry_id = str(target.get("entry_id", ""))
+            targets.append(
+                {
+                    "entry_id": entry_id,
+                    "file_path": fpath,
+                    "registry_value_name": str(target.get("registry_value_name", "")),
+                    "file_exists_on_disk": bool(fpath) and Path(fpath).is_file(),
+                    "present_in_manifest": entry_id in manifest_ids,
+                }
+            )
+        reports.append(
+            {
+                "operation_id": pending.operation_id,
+                "operation": pending.operation,
+                "state": pending.state,
+                "target_family": pending.target_family,
+                "timestamp": pending.timestamp,
+                "errors": list(pending.errors),
+                "targets": targets,
+            }
+        )
+    return reports
