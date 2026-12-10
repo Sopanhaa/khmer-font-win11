@@ -191,3 +191,64 @@ def test_cli_build_failure_exit_codes(
     assert rc_build_err == 3
     err_payload = json.loads(out.getvalue())
     assert err_payload["error"]["code"] == "NAME_COLLISION"
+
+
+def test_cli_status_text_json_and_unsupported_platform(
+    monkeypatch,
+) -> None:
+    fake_payload = {
+        "environment": {
+            "osName": "Windows 11",
+            "osVersion": "10.0.26300.0",
+            "buildNumber": 26300,
+            "displayVersion": "26H2",
+            "powershellVersion": "5.1.26100.1",
+            "executionPolicy": "Restricted",
+            "isElevated": False,
+            "localAppData": "C:\\Users\\Test\\AppData\\Local",
+            "userFontsDir": "C:\\Users\\Test\\AppData\\Local\\Microsoft\\Windows\\Fonts",
+            "userFontsDirExists": True,
+        },
+        "inventory": {
+            "systemFontDir": "C:\\Windows\\Fonts",
+            "userFontDir": "C:\\Users\\Test\\AppData\\Local\\Microsoft\\Windows\\Fonts",
+            "systemFiles": [{"name": "LeelawUI.ttf"}],
+            "userFiles": [],
+            "registrations": [
+                {
+                    "scope": "machine",
+                    "registryName": "Leelawadee UI (TrueType)",
+                    "filePath": "C:\\Windows\\Fonts\\leelawui.ttf",
+                    "fileExists": False,
+                }
+            ],
+        },
+    }
+
+    monkeypatch.setattr(
+        "khmerfonts.system.compatibility.invoke_powershell",
+        lambda _op, _params=None, **_kw: fake_payload,
+    )
+
+    out_text = io.StringIO()
+    rc_text = main(["status"], stdout=out_text, stderr=io.StringIO())
+    assert rc_text == 0
+    assert "Leelawadee UI" in out_text.getvalue()
+    assert "Compatibility: OK" in out_text.getvalue()
+
+    out_json = io.StringIO()
+    rc_json = main(["status", "--json", "--no-metadata"], stdout=out_json, stderr=io.StringIO())
+    assert rc_json == 0
+    parsed = json.loads(out_json.getvalue())
+    assert parsed["environment"]["build_number"] == 26300
+    assert parsed["compatibility"]["compatible"] is True
+
+    # Unsupported platform -> exit code 5
+    from khmerfonts.errors import EnvironmentError
+
+    def raise_env(*_args, **_kwargs):
+        raise EnvironmentError("Windows required", code="UNSUPPORTED_PLATFORM")
+
+    monkeypatch.setattr("khmerfonts.system.compatibility.invoke_powershell", raise_env)
+    rc_env = main(["status"], stdout=io.StringIO(), stderr=io.StringIO())
+    assert rc_env == 5

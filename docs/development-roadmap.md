@@ -16,7 +16,7 @@ Related documents: [`architecture.md`](architecture.md),
 | 1 | Research | Complete | `research.md`, `windows-font-architecture.md`, `compatibility.md` |
 | 2 | Architecture and review | Complete, pending approval | `architecture.md`, `technical-decisions.md`, this document |
 | 2b | Open investigations | Partially complete (read-only local & font investigations done; VM & native review items open) | Answers to the questions that block implementation tasks (section 2) |
-| 3 | Implementation | In progress — tasks 3.1–3.8 complete (Gate G2 verified) | All tasks in section 3 with their acceptance criteria met |
+| 3 | Implementation | In progress — tasks 3.1–3.9 complete | All tasks in section 3 with their acceptance criteria met |
 | 4 | Hardening and release | Not started | Validation on clean virtual machines; documentation complete |
 
 Phase 2b can run in parallel with the early Phase 3 tasks, because those tasks are pure
@@ -129,7 +129,7 @@ decides the `fontTools` options); the build report contains every intermediate r
 **Gate G2:** a real openly licensed Khmer font is built, passes all gates, and its build
 report is complete.
 
-### 3.9 PowerShell module: read-only operations
+### 3.9 PowerShell module: read-only operations (Implemented)
 
 - Implement `ps/KhmerFontSystem.psm1` and `ps/kfs.ps1` with `Get-Environment`,
   `Get-Inventory` and `Test-Compatibility`.

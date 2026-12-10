@@ -485,3 +485,109 @@ class BuildReport:
             "tool_versions": dict(self.tool_versions),
             "error": self.error,
         }
+
+
+@dataclass(frozen=True)
+class EnvironmentInfo:
+    """Windows and PowerShell runtime environment metadata."""
+
+    os_name: str
+    os_version: str
+    build_number: int
+    display_version: str
+    powershell_version: str
+    execution_policy: str
+    is_elevated: bool
+    local_appdata: str
+    user_fonts_dir: str
+    user_fonts_dir_exists: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class InstalledFontRecord:
+    """One font registration observed in HKLM or HKCU."""
+
+    scope: Literal["machine", "user"]
+    registry_name: str
+    family_name: str
+    file_path: str
+    file_exists: bool
+    extracted_family: str | None = None
+    extracted_subfamily: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class InventoryReport:
+    """Read-only inventory of system and per-user Windows fonts."""
+
+    system_font_dir: str
+    user_font_dir: str
+    system_font_files: tuple[str, ...]
+    user_font_files: tuple[str, ...]
+    registrations: tuple[InstalledFontRecord, ...]
+    khmer_fonts: tuple[InstalledFontRecord, ...]
+    duplicate_families: dict[str, tuple[str, ...]]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "system_font_dir": self.system_font_dir,
+            "user_font_dir": self.user_font_dir,
+            "system_font_files": list(self.system_font_files),
+            "user_font_files": list(self.user_font_files),
+            "registrations": [r.to_dict() for r in self.registrations],
+            "khmer_fonts": [k.to_dict() for k in self.khmer_fonts],
+            "duplicate_families": {
+                k: list(v) for k, v in self.duplicate_families.items()
+            },
+        }
+
+
+@dataclass(frozen=True)
+class CompatibilityFinding:
+    """Single blocking or non-blocking compatibility finding."""
+
+    blocking: bool
+    code: str
+    message: str
+    detail: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class CompatibilityReport:
+    """Read-only Windows compatibility check result."""
+
+    compatible: bool
+    environment: EnvironmentInfo
+    findings: tuple[CompatibilityFinding, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "compatible": self.compatible,
+            "environment": self.environment.to_dict(),
+            "findings": [f.to_dict() for f in self.findings],
+        }
+
+
+@dataclass(frozen=True)
+class SystemStatusReport:
+    """Combined read-only status report for the Windows font environment."""
+
+    environment: EnvironmentInfo
+    inventory: InventoryReport
+    compatibility: CompatibilityReport
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "environment": self.environment.to_dict(),
+            "inventory": self.inventory.to_dict(),
+            "compatibility": self.compatibility.to_dict(),
+        }

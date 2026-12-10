@@ -15,7 +15,8 @@ from khmerfonts.errors import KhmerFontsError, ValidationError
 from khmerfonts.fontengine import analyze_font
 from khmerfonts.fontengine.build import build_from_config
 from khmerfonts.logging_setup import get_logger, setup_logging
-from khmerfonts.model import BuildReport, InspectionReport
+from khmerfonts.model import BuildReport, InspectionReport, SystemStatusReport
+from khmerfonts.system.compatibility import get_system_status
 
 logger = get_logger(__name__)
 
@@ -110,6 +111,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="Emit structured JSON output to stdout.",
     )
 
+    status_sub = subparsers.add_parser(
+        "status",
+        help="Show Windows font environment, Khmer font inventory, and compatibility status.",
+    )
+    status_sub.add_argument(
+        "--family",
+        default=None,
+        help="Optional target family name to check for HKLM/HKCU collisions.",
+    )
+    status_sub.add_argument(
+        "--no-metadata",
+        action="store_true",
+        help="Skip reading font name tables from disk during inventory.",
+    )
+    status_sub.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Emit structured JSON output to stdout.",
+    )
+
     return parser
 
 
@@ -128,6 +150,17 @@ def main(
     setup_logging(level=args.log_level)
 
     try:
+        if args.command == "status":
+            status_report = get_system_status(
+                family_name=args.family,
+                read_metadata=not args.no_metadata,
+            )
+            if args.as_json:
+                print(json.dumps(status_report.to_dict(), indent=2), file=out)
+            else:
+                print(_format_status_report(status_report), file=out)
+            return EXIT_SUCCESS
+
         if args.command == "build":
             cfg = load_config(args.profile_path)
             build_report = build_from_config(
@@ -264,6 +297,40 @@ def _format_build_report(report: BuildReport) -> str:
             f"shaping={art.shaping.passed_cases}/{art.shaping.total_cases})"
         )
     lines.append(f"Report: {report.report_path}")
+    return "\n".join(lines)
+
+
+def _format_status_report(report: SystemStatusReport) -> str:
+    env = report.environment
+    inv = report.inventory
+    compat = report.compatibility
+
+    lines: list[str] = [
+        f"OS: {env.os_name or 'Windows'} {env.display_version} (build {env.build_number})",
+        f"PowerShell: {env.powershell_version} (ExecutionPolicy: {env.execution_policy}, Elevated: {env.is_elevated})",
+        f"System Fonts Dir: {inv.system_font_dir} ({len(inv.system_font_files)} files)",
+        f"User Fonts Dir:   {inv.user_font_dir} ({len(inv.user_font_files)} files, exists={env.user_fonts_dir_exists})",
+        f"Registrations:    {len(inv.registrations)} total, {len(inv.khmer_fonts)} Khmer-related",
+    ]
+    if inv.khmer_fonts:
+        lines.append("Khmer Fonts:")
+        for rec in inv.khmer_fonts:
+            lines.append(
+                f"  - [{rec.scope}] {rec.registry_name} -> {rec.file_path} (exists={rec.file_exists})"
+            )
+    if inv.duplicate_families:
+        lines.append(f"Duplicate Families ({len(inv.duplicate_families)}):")
+        for fam, entries in inv.duplicate_families.items():
+            lines.append(f"  - {fam}: {', '.join(entries)}")
+
+    lines.append(
+        f"Compatibility: {'OK' if compat.compatible else 'BLOCKED'} "
+        f"({len(compat.findings)} finding(s))"
+    )
+    for finding in compat.findings:
+        tag = "BLOCKING" if finding.blocking else "WARNING"
+        lines.append(f"  [{tag}] {finding.code}: {finding.message}")
+
     return "\n".join(lines)
 
 

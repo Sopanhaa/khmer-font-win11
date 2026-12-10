@@ -1,0 +1,90 @@
+# kfs.ps1 — Fixed JSON entry script for khmerfonts PowerShell bridge (read-only operations).
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$RequestFile,
+
+    [Parameter(Mandatory = $true)]
+    [string]$ResponseFile
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$modulePath = Join-Path -Path $PSScriptRoot -ChildPath 'KhmerFontSystem.psm1'
+Import-Module -Name $modulePath -Force
+
+$operation = ''
+$status = 'failed'
+$data = $null
+$errors = @()
+
+try {
+    if (-not (Test-Path -LiteralPath $RequestFile -PathType Leaf)) {
+        throw "Request file not found: $RequestFile"
+    }
+
+    $rawJson = [System.IO.File]::ReadAllText($RequestFile, [System.Text.Encoding]::UTF8)
+    $request = $rawJson | ConvertFrom-Json
+    $operation = [string]$request.operation
+    $params = $request.params
+
+    switch ($operation) {
+        'Get-Environment' {
+            $data = Get-Environment
+            $status = 'ok'
+        }
+        'Get-Inventory' {
+            $splat = @{}
+            if ($null -ne $params) {
+                if ($params.PSObject.Properties['systemFontDir'] -and $params.systemFontDir) { $splat['SystemFontDir'] = [string]$params.systemFontDir }
+                if ($params.PSObject.Properties['userFontDir'] -and $params.userFontDir) { $splat['UserFontDir'] = [string]$params.userFontDir }
+                if ($params.PSObject.Properties['hklmFontsKey'] -and $params.hklmFontsKey) { $splat['HklmFontsKey'] = [string]$params.hklmFontsKey }
+                if ($params.PSObject.Properties['hkcuFontsKey'] -and $params.hkcuFontsKey) { $splat['HkcuFontsKey'] = [string]$params.hkcuFontsKey }
+            }
+            $data = Get-Inventory @splat
+            $status = 'ok'
+        }
+        'Test-Compatibility' {
+            $splat = @{}
+            if ($null -ne $params) {
+                if ($params.PSObject.Properties['familyName'] -and $params.familyName) { $splat['FamilyName'] = [string]$params.familyName }
+                if ($params.PSObject.Properties['systemFontDir'] -and $params.systemFontDir) { $splat['SystemFontDir'] = [string]$params.systemFontDir }
+                if ($params.PSObject.Properties['userFontDir'] -and $params.userFontDir) { $splat['UserFontDir'] = [string]$params.userFontDir }
+                if ($params.PSObject.Properties['hklmFontsKey'] -and $params.hklmFontsKey) { $splat['HklmFontsKey'] = [string]$params.hklmFontsKey }
+                if ($params.PSObject.Properties['hkcuFontsKey'] -and $params.hkcuFontsKey) { $splat['HkcuFontsKey'] = [string]$params.hkcuFontsKey }
+            }
+            $data = Test-Compatibility @splat
+            $status = 'ok'
+        }
+        default {
+            $errors += [PSCustomObject]@{
+                code    = 'UNKNOWN_OPERATION'
+                message = "Operation '$operation' is not allowed or not implemented"
+            }
+            $status = 'failed'
+        }
+    }
+} catch {
+    $errors += [PSCustomObject]@{
+        code    = 'POWERSHELL_EXCEPTION'
+        message = $_.Exception.Message
+    }
+    $status = 'failed'
+}
+
+$response = [PSCustomObject]@{
+    status    = $status
+    operation = $operation
+    data      = $data
+    errors    = $errors
+}
+
+$jsonOut = $response | ConvertTo-Json -Depth 10
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($ResponseFile, $jsonOut, $utf8NoBom)
+
+if ($status -ne 'ok') {
+    exit 1
+}
+exit 0
