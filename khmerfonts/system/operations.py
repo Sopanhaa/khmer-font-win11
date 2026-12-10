@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from khmerfonts.errors import ConfigError, RollbackRequiredError, SystemOperationError
 from khmerfonts.fontengine import analyze_font
@@ -21,12 +22,75 @@ from khmerfonts.system.manifest import (
     load_manifest,
     pending_journal_entries,
     remove_manifest_entry,
+    state_dir_for_scope,
     upsert_journal_entry,
 )
 
 logger = get_logger(__name__)
 
 HKCU_FONTS_SUBKEY = r"Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+HKLM_FONTS_SUBKEY = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+
+_PROTECTED_WINDOWS_FAMILIES: frozenset[str] = frozenset(
+    {
+        "leelawadee ui",
+        "leelawadee",
+        "khmer ui",
+        "daunpenh",
+        "moolboran",
+        "segoe ui",
+        "segoe ui variable",
+        "arial",
+        "tahoma",
+        "times new roman",
+        "calibri",
+        "cambria",
+        "consolas",
+        "courier new",
+        "verdana",
+        "marlett",
+    }
+)
+
+_PROTECTED_WINDOWS_FILE_STEMS: frozenset[str] = frozenset(
+    {
+        "leelawui",
+        "leela",
+        "khmerui",
+        "daunpenh",
+        "moolbor",
+        "segoeui",
+        "arial",
+        "tahoma",
+        "times",
+        "calibri",
+        "marlett",
+    }
+)
+
+
+def _assert_not_protected_system_font(family_name: str, filename: str) -> None:
+    clean_family = family_name.strip().casefold()
+    for protected in _PROTECTED_WINDOWS_FAMILIES:
+        if clean_family == protected or clean_family.startswith(f"{protected} "):
+            raise SystemOperationError(
+                f"Refusing to install or remove protected Windows system font family '{family_name}'",
+                code="SYSTEM_FONT_PROTECTED",
+                detail=family_name,
+            )
+    stem = Path(filename).stem.casefold()
+    for protected_stem in _PROTECTED_WINDOWS_FILE_STEMS:
+        if stem == protected_stem or stem.startswith(protected_stem):
+            raise SystemOperationError(
+                f"Refusing to install or remove protected Windows system font file '{filename}'",
+                code="SYSTEM_FONT_PROTECTED",
+                detail=filename,
+            )
+
+
+def _default_machine_fonts_dir() -> str:
+    windir = os.environ.get("WINDIR") or r"C:\Windows"
+    return str(Path(windir) / "Fonts")
 
 
 def _utc_now_iso() -> str:
@@ -88,22 +152,36 @@ def install_from_build_report(
     *,
     dry_run: bool = True,
     confirmed: bool = False,
+    scope: Literal["user", "machine"] = "user",
     state_dir: Path | None = None,
     user_font_dir: str | None = None,
+    machine_font_dir: str | None = None,
     hkcu_fonts_key: str | None = None,
     hklm_fonts_key: str | None = None,
     skip_session_load: bool = False,
     runner: CommandRunner | None = None,
 ) -> OperationResult:
-    """Plan, confirm, journal, and install built fonts per-user with rollback."""
-    _ensure_no_pending_journal(state_dir)
+    """Plan, confirm, journal, and install built fonts (per-user or elevated machine scope) with rollback."""
+    if scope not in ("user", "machine"):
+        raise ConfigError(
+            f"Unsupported install scope: {scope!r}",
+            code="INVALID_SCOPE",
+            detail=str(scope),
+        )
+
+    effective_state_dir = state_dir if state_dir is not None else state_dir_for_scope(scope)
+    _ensure_no_pending_journal(effective_state_dir)
 
     report_path = Path(build_report_path)
     report = _load_and_validate_build_report(report_path)
     family_name = str(report.get("family_name", ""))
     artifacts = report["artifacts"]
 
-    existing_manifest = load_manifest(state_dir)
+    if scope == "machine":
+        for art in artifacts:
+            _assert_not_protected_system_font(family_name, Path(str(art["output_path"])).name)
+
+    existing_manifest = load_manifest(effective_state_dir)
     existing_ids = {e.entry_id for e in existing_manifest}
     existing_values = {e.registry_value_name.casefold() for e in existing_manifest}
 
@@ -113,6 +191,14 @@ def install_from_build_report(
         read_metadata=False,
         runner=runner,
     )
+    if scope == "machine" and not compat.environment.is_elevated:
+        raise SystemOperationError(
+            "All-users (--scope machine) installation requires an elevated Administrator session; "
+            "re-run from an elevated PowerShell prompt or use default per-user scope",
+            code="ELEVATION_REQUIRED",
+            detail=family_name,
+        )
+
     blocking = [f for f in compat.findings if f.blocking]
     if blocking:
         raise SystemOperationError(
@@ -121,17 +207,22 @@ def install_from_build_report(
             detail=blocking[0].detail,
         )
 
-    hkcu_warnings = [f for f in compat.findings if f.code == "COMPAT_FAMILY_IN_HKCU"]
-    if hkcu_warnings:
-        raise SystemOperationError(
-            f"Family '{family_name}' is already registered in HKCU; refusing to overwrite",
-            code="ALREADY_INSTALLED",
-            detail=family_name,
-        )
+    if scope == "user":
+        hkcu_warnings = [f for f in compat.findings if f.code == "COMPAT_FAMILY_IN_HKCU"]
+        if hkcu_warnings:
+            raise SystemOperationError(
+                f"Family '{family_name}' is already registered in HKCU; refusing to overwrite",
+                code="ALREADY_INSTALLED",
+                detail=family_name,
+            )
 
     install_items: list[dict[str, Any]] = []
     planned_changes: list[str] = []
-    target_dir = user_font_dir or compat.environment.user_fonts_dir
+    target_dir = (
+        (machine_font_dir or _default_machine_fonts_dir())
+        if scope == "machine"
+        else (user_font_dir or compat.environment.user_fonts_dir)
+    )
 
     for art in artifacts:
         art_path = Path(str(art["output_path"]))
@@ -226,7 +317,7 @@ def install_from_build_report(
             for item in install_items
         ),
     )
-    upsert_journal_entry(planned_journal, state_dir)
+    upsert_journal_entry(planned_journal, effective_state_dir)
 
     installed_entries: list[ManifestEntry] = []
     completed_changes: list[str] = []
@@ -239,9 +330,12 @@ def install_from_build_report(
                 "registryValueName": item["registry_value_name"],
                 "familyName": item["family"],
                 "expectedSha256": item["sha256"],
+                "scope": scope,
             }
             if user_font_dir is not None:
                 ps_params["userFontDir"] = user_font_dir
+            if machine_font_dir is not None:
+                ps_params["machineFontDir"] = machine_font_dir
             if hkcu_fonts_key is not None:
                 ps_params["hkcuFontsKey"] = hkcu_fonts_key
             if hklm_fonts_key is not None:
@@ -259,15 +353,19 @@ def install_from_build_report(
                 style=item["style"],
                 file_path=installed_path,
                 sha256=item["sha256"],
-                registry_hive="HKCU",
-                registry_key=hkcu_fonts_key or HKCU_FONTS_SUBKEY,
+                registry_hive="HKLM" if scope == "machine" else "HKCU",
+                registry_key=(
+                    (hklm_fonts_key or HKLM_FONTS_SUBKEY)
+                    if scope == "machine"
+                    else (hkcu_fonts_key or HKCU_FONTS_SUBKEY)
+                ),
                 registry_value_name=item["registry_value_name"],
                 install_time=_utc_now_iso(),
             )
             installed_entries.append(entry)
 
         for entry in installed_entries:
-            add_manifest_entry(entry, state_dir)
+            add_manifest_entry(entry, effective_state_dir)
 
         completed_journal = JournalEntry(
             operation_id=op_id,
@@ -280,7 +378,7 @@ def install_from_build_report(
             errors=(),
             target_entries=planned_journal.target_entries,
         )
-        upsert_journal_entry(completed_journal, state_dir)
+        upsert_journal_entry(completed_journal, effective_state_dir)
         return OperationResult(
             status="ok",
             operation="install",
@@ -305,11 +403,16 @@ def install_from_build_report(
                     "targetFilePath": entry.file_path,
                     "registryValueName": entry.registry_value_name,
                     "expectedSha256": entry.sha256,
+                    "scope": scope,
                 }
                 if user_font_dir is not None:
                     rm_params["userFontDir"] = user_font_dir
+                if machine_font_dir is not None:
+                    rm_params["machineFontDir"] = machine_font_dir
                 if hkcu_fonts_key is not None:
                     rm_params["hkcuFontsKey"] = hkcu_fonts_key
+                if hklm_fonts_key is not None:
+                    rm_params["hklmFontsKey"] = hklm_fonts_key
                 if skip_session_load:
                     rm_params["skipSessionLoad"] = True
                 invoke_powershell("Remove-Font", rm_params, runner=runner)
@@ -328,7 +431,7 @@ def install_from_build_report(
                 errors=(err_msg, *rollback_errors),
                 target_entries=planned_journal.target_entries,
             )
-            upsert_journal_entry(needs_attn, state_dir)
+            upsert_journal_entry(needs_attn, effective_state_dir)
             raise RollbackRequiredError(
                 f"Installation failed and rollback was incomplete: {'; '.join(rollback_errors)}",
                 code="INSTALL_ROLLBACK_FAILED",
@@ -346,7 +449,7 @@ def install_from_build_report(
             errors=(err_msg,),
             target_entries=planned_journal.target_entries,
         )
-        upsert_journal_entry(rolled_back, state_dir)
+        upsert_journal_entry(rolled_back, effective_state_dir)
         if isinstance(exc, SystemOperationError):
             raise
         raise SystemOperationError(
@@ -361,16 +464,36 @@ def remove_installed_font(
     *,
     dry_run: bool = True,
     confirmed: bool = False,
+    scope: Literal["user", "machine"] = "user",
     state_dir: Path | None = None,
     user_font_dir: str | None = None,
+    machine_font_dir: str | None = None,
     hkcu_fonts_key: str | None = None,
+    hklm_fonts_key: str | None = None,
     skip_session_load: bool = False,
     runner: CommandRunner | None = None,
 ) -> OperationResult:
     """Remove only fonts recorded in the khmerfonts manifest after hash verification."""
-    _ensure_no_pending_journal(state_dir)
+    if scope not in ("user", "machine"):
+        raise ConfigError(
+            f"Unsupported remove scope: {scope!r}",
+            code="INVALID_SCOPE",
+            detail=str(scope),
+        )
 
-    matches = find_manifest_entries(family_or_file, state_dir)
+    effective_state_dir = state_dir if state_dir is not None else state_dir_for_scope(scope)
+    _ensure_no_pending_journal(effective_state_dir)
+
+    if scope == "machine":
+        env_raw = invoke_powershell("Get-Environment", runner=runner)
+        if not bool(env_raw.get("isElevated")):
+            raise SystemOperationError(
+                "All-users (--scope machine) removal requires an elevated Administrator session",
+                code="ELEVATION_REQUIRED",
+                detail=family_or_file,
+            )
+
+    matches = find_manifest_entries(family_or_file, effective_state_dir)
     if not matches:
         raise SystemOperationError(
             f"No managed font matching '{family_or_file}' found in manifest; "
@@ -382,6 +505,8 @@ def remove_installed_font(
     planned_changes: list[str] = []
     for entry in matches:
         file_path = Path(entry.file_path)
+        if scope == "machine":
+            _assert_not_protected_system_font(entry.family, file_path.name)
         if not file_path.is_file():
             raise SystemOperationError(
                 f"Managed font file is missing on disk: {file_path}",
@@ -438,7 +563,7 @@ def remove_installed_font(
             for e in matches
         ),
     )
-    upsert_journal_entry(planned_journal, state_dir)
+    upsert_journal_entry(planned_journal, effective_state_dir)
 
     completed_changes: list[str] = []
     removed_entries: list[ManifestEntry] = []
@@ -449,17 +574,22 @@ def remove_installed_font(
                 "targetFilePath": entry.file_path,
                 "registryValueName": entry.registry_value_name,
                 "expectedSha256": entry.sha256,
+                "scope": scope,
             }
             if user_font_dir is not None:
                 rm_params["userFontDir"] = user_font_dir
+            if machine_font_dir is not None:
+                rm_params["machineFontDir"] = machine_font_dir
             if hkcu_fonts_key is not None:
                 rm_params["hkcuFontsKey"] = hkcu_fonts_key
+            if hklm_fonts_key is not None:
+                rm_params["hklmFontsKey"] = hklm_fonts_key
             if skip_session_load:
                 rm_params["skipSessionLoad"] = True
 
             ps_res = invoke_powershell("Remove-Font", rm_params, runner=runner)
             completed_changes.extend(str(c) for c in ps_res.get("completedChanges") or ())
-            remove_manifest_entry(entry.entry_id, state_dir)
+            remove_manifest_entry(entry.entry_id, effective_state_dir)
             removed_entries.append(entry)
 
         completed_journal = JournalEntry(
@@ -473,7 +603,7 @@ def remove_installed_font(
             errors=(),
             target_entries=planned_journal.target_entries,
         )
-        upsert_journal_entry(completed_journal, state_dir)
+        upsert_journal_entry(completed_journal, effective_state_dir)
         return OperationResult(
             status="ok",
             operation="remove",
@@ -501,7 +631,7 @@ def remove_installed_font(
             errors=(err_msg,),
             target_entries=planned_journal.target_entries,
         )
-        upsert_journal_entry(needs_attn, state_dir)
+        upsert_journal_entry(needs_attn, effective_state_dir)
         raise RollbackRequiredError(
             f"Removal failed and left system needing attention: {err_msg}",
             code="REMOVE_NEEDS_ATTENTION",

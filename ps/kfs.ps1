@@ -65,7 +65,9 @@ try {
                 if ($params.PSObject.Properties['registryValueName']) { $splat['RegistryValueName'] = [string]$params.registryValueName }
                 if ($params.PSObject.Properties['familyName']) { $splat['FamilyName'] = [string]$params.familyName }
                 if ($params.PSObject.Properties['expectedSha256'] -and $params.expectedSha256) { $splat['ExpectedSha256'] = [string]$params.expectedSha256 }
+                if ($params.PSObject.Properties['scope'] -and $params.scope) { $splat['Scope'] = [string]$params.scope }
                 if ($params.PSObject.Properties['userFontDir'] -and $params.userFontDir) { $splat['UserFontDir'] = [string]$params.userFontDir }
+                if ($params.PSObject.Properties['machineFontDir'] -and $params.machineFontDir) { $splat['MachineFontDir'] = [string]$params.machineFontDir }
                 if ($params.PSObject.Properties['hkcuFontsKey'] -and $params.hkcuFontsKey) { $splat['HkcuFontsKey'] = [string]$params.hkcuFontsKey }
                 if ($params.PSObject.Properties['hklmFontsKey'] -and $params.hklmFontsKey) { $splat['HklmFontsKey'] = [string]$params.hklmFontsKey }
                 if ($params.PSObject.Properties['skipSessionLoad'] -and [bool]$params.skipSessionLoad) { $splat['SkipSessionLoad'] = $true }
@@ -81,8 +83,11 @@ try {
                 if ($params.PSObject.Properties['targetFilePath']) { $splat['TargetFilePath'] = [string]$params.targetFilePath }
                 if ($params.PSObject.Properties['registryValueName']) { $splat['RegistryValueName'] = [string]$params.registryValueName }
                 if ($params.PSObject.Properties['expectedSha256']) { $splat['ExpectedSha256'] = [string]$params.expectedSha256 }
+                if ($params.PSObject.Properties['scope'] -and $params.scope) { $splat['Scope'] = [string]$params.scope }
                 if ($params.PSObject.Properties['userFontDir'] -and $params.userFontDir) { $splat['UserFontDir'] = [string]$params.userFontDir }
+                if ($params.PSObject.Properties['machineFontDir'] -and $params.machineFontDir) { $splat['MachineFontDir'] = [string]$params.machineFontDir }
                 if ($params.PSObject.Properties['hkcuFontsKey'] -and $params.hkcuFontsKey) { $splat['HkcuFontsKey'] = [string]$params.hkcuFontsKey }
+                if ($params.PSObject.Properties['hklmFontsKey'] -and $params.hklmFontsKey) { $splat['HklmFontsKey'] = [string]$params.hklmFontsKey }
                 if ($params.PSObject.Properties['skipSessionLoad'] -and [bool]$params.skipSessionLoad) { $splat['SkipSessionLoad'] = $true }
                 if ($params.PSObject.Properties['whatIf'] -and [bool]$params.whatIf) { $splat['WhatIf'] = $true }
             }

@@ -286,6 +286,90 @@ function Assert-SafeUserFontPath {
     return $resolvedTarget
 }
 
+function Test-IsElevated {
+    [CmdletBinding()]
+    param()
+
+    try {
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    } catch {
+        return $false
+    }
+}
+
+function Assert-SafeHklmKey {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$RegistryKey
+    )
+
+    $normalized = $RegistryKey.Trim().TrimEnd('\')
+    if ($normalized -notmatch '^HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts$') {
+        throw "REGISTRY_KEY_FORBIDDEN: Machine-scope operation only permits HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts, got '$RegistryKey'"
+    }
+}
+
+function Assert-SafeMachineFontPath {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$CandidatePath,
+
+        [Parameter(Mandatory = $true)]
+        [string]$MachineFontDir
+    )
+
+    if (-not $MachineFontDir) {
+        throw 'MACHINE_FONT_DIR_MISSING: Machine font directory is not configured'
+    }
+
+    $resolvedTarget = [System.IO.Path]::GetFullPath($CandidatePath)
+    $resolvedMachineDir = [System.IO.Path]::GetFullPath($MachineFontDir).TrimEnd('\') + '\'
+    if (-not $resolvedTarget.StartsWith($resolvedMachineDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "TARGET_OUTSIDE_MACHINE_DIR: Target path '$resolvedTarget' is outside machine font directory '$resolvedMachineDir'"
+    }
+
+    return $resolvedTarget
+}
+
+function Assert-NotProtectedSystemFont {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$FamilyName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$FileName
+    )
+
+    $protectedFamilies = @(
+        'leelawadee ui', 'leelawadee', 'khmer ui', 'daunpenh', 'moolboran',
+        'segoe ui', 'segoe ui variable', 'arial', 'tahoma', 'times new roman',
+        'calibri', 'cambria', 'consolas', 'courier new', 'verdana', 'marlett'
+    )
+    $protectedFileStems = @(
+        'leelawui', 'leela', 'khmerui', 'daunpenh', 'moolbor',
+        'segoeui', 'arial', 'tahoma', 'times', 'calibri', 'marlett'
+    )
+
+    $cleanFam = ($FamilyName -replace '\s*\((TrueType|OpenType|All Res)\)\s*$', '').Trim().ToLowerInvariant()
+    foreach ($pf in $protectedFamilies) {
+        if ($cleanFam -eq $pf -or $cleanFam.StartsWith("$pf ")) {
+            throw "SYSTEM_FONT_PROTECTED: Refusing to install or remove protected Windows system font family '$FamilyName'"
+        }
+    }
+
+    $stem = [System.IO.Path]::GetFileNameWithoutExtension($FileName).ToLowerInvariant()
+    foreach ($ps in $protectedFileStems) {
+        if ($stem -eq $ps -or $stem.StartsWith($ps)) {
+            throw "SYSTEM_FONT_PROTECTED: Refusing to install or remove protected Windows system font file '$FileName'"
+        }
+    }
+}
+
 function Get-FileSha256Hex {
     [CmdletBinding()]
     param(
@@ -366,7 +450,10 @@ function Install-Font {
         [string]$FamilyName,
 
         [string]$ExpectedSha256 = '',
+        [ValidateSet('user', 'machine')]
+        [string]$Scope = 'user',
         [string]$UserFontDir = $(if ($env:LOCALAPPDATA) { Join-Path -Path $env:LOCALAPPDATA -ChildPath 'Microsoft\Windows\Fonts' } else { '' }),
+        [string]$MachineFontDir = $(if ($env:WINDIR) { Join-Path -Path $env:WINDIR -ChildPath 'Fonts' } else { '' }),
         [string]$HkcuFontsKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts',
         [string]$HklmFontsKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts',
         [switch]$SkipSessionLoad,
@@ -374,7 +461,15 @@ function Install-Font {
         [string]$SimulateFailureAfter = ''
     )
 
-    Assert-SafeHkcuKey -RegistryKey $HkcuFontsKey
+    if ($Scope -eq 'machine') {
+        if (-not (Test-IsElevated)) {
+            throw 'ELEVATION_REQUIRED: All-users (--scope machine) installation requires an elevated Administrator session'
+        }
+        Assert-SafeHklmKey -RegistryKey $HklmFontsKey
+        Assert-NotProtectedSystemFont -FamilyName $FamilyName -FileName $TargetFileName
+    } else {
+        Assert-SafeHkcuKey -RegistryKey $HkcuFontsKey
+    }
 
     if (-not (Test-Path -LiteralPath $SourceFile -PathType Leaf)) {
         throw "SOURCE_NOT_FOUND: Source font file not found: $SourceFile"
@@ -399,31 +494,47 @@ function Install-Font {
         }
     }
 
-    $rawTargetPath = Join-Path -Path $UserFontDir -ChildPath $TargetFileName
-    $targetPath = Assert-SafeUserFontPath -CandidatePath $rawTargetPath -UserFontDir $UserFontDir
+    if ($Scope -eq 'machine') {
+        $effectiveDir = $MachineFontDir
+        $effectiveKey = $HklmFontsKey
+        $rawTargetPath = Join-Path -Path $MachineFontDir -ChildPath $TargetFileName
+        $targetPath = Assert-SafeMachineFontPath -CandidatePath $rawTargetPath -MachineFontDir $MachineFontDir
+        $winFontsDefault = if ($env:WINDIR) { [System.IO.Path]::GetFullPath((Join-Path -Path $env:WINDIR -ChildPath 'Fonts')).TrimEnd('\') } else { '' }
+        $effDirFull = [System.IO.Path]::GetFullPath($effectiveDir).TrimEnd('\')
+        $regValueData = if ($winFontsDefault -and $effDirFull.Equals($winFontsDefault, [System.StringComparison]::OrdinalIgnoreCase)) { $TargetFileName } else { $targetPath }
+        $scopeLabel = 'all-users'
+    } else {
+        $effectiveDir = $UserFontDir
+        $effectiveKey = $HkcuFontsKey
+        $rawTargetPath = Join-Path -Path $UserFontDir -ChildPath $TargetFileName
+        $targetPath = Assert-SafeUserFontPath -CandidatePath $rawTargetPath -UserFontDir $UserFontDir
+        $regValueData = $targetPath
+        $scopeLabel = 'per-user'
+    }
 
     if (Test-Path -LiteralPath $targetPath) {
         throw "TARGET_FILE_EXISTS: Refusing to overwrite existing font file '$targetPath'"
     }
 
-    if (Test-Path -LiteralPath $HkcuFontsKey) {
-        $existingKey = Get-ItemProperty -LiteralPath $HkcuFontsKey -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $effectiveKey) {
+        $existingKey = Get-ItemProperty -LiteralPath $effectiveKey -ErrorAction SilentlyContinue
         if ($null -ne $existingKey -and $null -ne $existingKey.PSObject.Properties[$RegistryValueName]) {
-            throw "REGISTRY_VALUE_EXISTS: Registry value '$RegistryValueName' already exists in '$HkcuFontsKey'"
+            throw "REGISTRY_VALUE_EXISTS: Registry value '$RegistryValueName' already exists in '$effectiveKey'"
         }
     }
 
     $plannedChanges = @(
         "copy:$SourceFile->$targetPath",
-        "registry:$HkcuFontsKey\$RegistryValueName=$targetPath"
+        "registry:$effectiveKey\$RegistryValueName=$regValueData"
     )
     if (-not $SkipSessionLoad) {
         $plannedChanges += "session_load:$targetPath"
     }
 
-    if (-not $PSCmdlet.ShouldProcess($targetPath, "Install per-user font '$RegistryValueName'")) {
+    if (-not $PSCmdlet.ShouldProcess($targetPath, "Install $scopeLabel font '$RegistryValueName'")) {
         return [PSCustomObject]@{
             status           = 'what_if'
+            scope            = $Scope
             targetPath       = $targetPath
             sha256           = $sourceSha
             registryValue    = $RegistryValueName
@@ -440,8 +551,8 @@ function Install-Font {
     $loadedSession = $false
 
     try {
-        if (-not (Test-Path -LiteralPath $UserFontDir -PathType Container)) {
-            New-Item -ItemType Directory -Path $UserFontDir -Force | Out-Null
+        if (-not (Test-Path -LiteralPath $effectiveDir -PathType Container)) {
+            New-Item -ItemType Directory -Path $effectiveDir -Force | Out-Null
         }
 
         Copy-Item -LiteralPath $SourceFile -Destination $targetPath -ErrorAction Stop
@@ -457,10 +568,10 @@ function Install-Font {
             throw 'SIMULATED_FAILURE: Injected failure after file copy'
         }
 
-        if (-not (Test-Path -LiteralPath $HkcuFontsKey)) {
-            New-Item -Path $HkcuFontsKey -Force | Out-Null
+        if (-not (Test-Path -LiteralPath $effectiveKey)) {
+            New-Item -Path $effectiveKey -Force | Out-Null
         }
-        New-ItemProperty -Path $HkcuFontsKey -Name $RegistryValueName -Value $targetPath -PropertyType String -Force | Out-Null
+        New-ItemProperty -Path $effectiveKey -Name $RegistryValueName -Value $regValueData -PropertyType String -Force | Out-Null
         $createdReg = $true
         $completed += "registry:$RegistryValueName"
 
@@ -481,6 +592,7 @@ function Install-Font {
 
         return [PSCustomObject]@{
             status           = 'ok'
+            scope            = $Scope
             targetPath       = $targetPath
             sha256           = $copiedSha
             registryValue    = $RegistryValueName
@@ -503,7 +615,7 @@ function Install-Font {
         }
         if ($createdReg) {
             try {
-                Remove-ItemProperty -LiteralPath $HkcuFontsKey -Name $RegistryValueName -ErrorAction Stop
+                Remove-ItemProperty -LiteralPath $effectiveKey -Name $RegistryValueName -ErrorAction Stop
             } catch {
                 $rollbackErrors += "registry_undo_failed:$($_.Exception.Message)"
             }
@@ -536,13 +648,32 @@ function Remove-Font {
         [Parameter(Mandatory = $true)]
         [string]$ExpectedSha256,
 
+        [ValidateSet('user', 'machine')]
+        [string]$Scope = 'user',
         [string]$UserFontDir = $(if ($env:LOCALAPPDATA) { Join-Path -Path $env:LOCALAPPDATA -ChildPath 'Microsoft\Windows\Fonts' } else { '' }),
+        [string]$MachineFontDir = $(if ($env:WINDIR) { Join-Path -Path $env:WINDIR -ChildPath 'Fonts' } else { '' }),
         [string]$HkcuFontsKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts',
+        [string]$HklmFontsKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts',
         [switch]$SkipSessionLoad
     )
 
-    Assert-SafeHkcuKey -RegistryKey $HkcuFontsKey
-    $targetPath = Assert-SafeUserFontPath -CandidatePath $TargetFilePath -UserFontDir $UserFontDir
+    if ($Scope -eq 'machine') {
+        if (-not (Test-IsElevated)) {
+            throw 'ELEVATION_REQUIRED: All-users (--scope machine) removal requires an elevated Administrator session'
+        }
+        Assert-SafeHklmKey -RegistryKey $HklmFontsKey
+        Assert-NotProtectedSystemFont -FamilyName $RegistryValueName -FileName ([System.IO.Path]::GetFileName($TargetFilePath))
+        $targetPath = Assert-SafeMachineFontPath -CandidatePath $TargetFilePath -MachineFontDir $MachineFontDir
+        $effectiveKey = $HklmFontsKey
+        $effectiveDir = $MachineFontDir
+        $scopeLabel = 'all-users'
+    } else {
+        Assert-SafeHkcuKey -RegistryKey $HkcuFontsKey
+        $targetPath = Assert-SafeUserFontPath -CandidatePath $TargetFilePath -UserFontDir $UserFontDir
+        $effectiveKey = $HkcuFontsKey
+        $effectiveDir = $UserFontDir
+        $scopeLabel = 'per-user'
+    }
 
     if (-not (Test-Path -LiteralPath $targetPath -PathType Leaf)) {
         throw "FILE_NOT_FOUND: Target font file does not exist: $targetPath"
@@ -553,30 +684,36 @@ function Remove-Font {
         throw "HASH_MISMATCH: File '$targetPath' was modified outside the tool (expected '$ExpectedSha256', got '$actualSha'); refusing removal"
     }
 
-    if (-not (Test-Path -LiteralPath $HkcuFontsKey)) {
-        throw "REGISTRY_KEY_NOT_FOUND: Registry key does not exist: $HkcuFontsKey"
+    if (-not (Test-Path -LiteralPath $effectiveKey)) {
+        throw "REGISTRY_KEY_NOT_FOUND: Registry key does not exist: $effectiveKey"
     }
-    $regItem = Get-ItemProperty -LiteralPath $HkcuFontsKey -ErrorAction Stop
+    $regItem = Get-ItemProperty -LiteralPath $effectiveKey -ErrorAction Stop
     $regProp = $regItem.PSObject.Properties[$RegistryValueName]
     if ($null -eq $regProp) {
-        throw "REGISTRY_VALUE_NOT_FOUND: Registry value '$RegistryValueName' not found in '$HkcuFontsKey'"
+        throw "REGISTRY_VALUE_NOT_FOUND: Registry value '$RegistryValueName' not found in '$effectiveKey'"
     }
-    $regResolved = [System.IO.Path]::GetFullPath([string]$regProp.Value)
+    $rawRegVal = [string]$regProp.Value
+    $regResolved = if ([System.IO.Path]::IsPathRooted($rawRegVal)) {
+        [System.IO.Path]::GetFullPath($rawRegVal)
+    } else {
+        [System.IO.Path]::GetFullPath((Join-Path -Path $effectiveDir -ChildPath $rawRegVal))
+    }
     if (-not $regResolved.Equals($targetPath, [System.StringComparison]::OrdinalIgnoreCase)) {
         throw "REGISTRY_PATH_MISMATCH: Registry value '$RegistryValueName' points to '$regResolved', expected '$targetPath'"
     }
 
     $plannedChanges = @(
-        "registry_delete:$HkcuFontsKey\$RegistryValueName",
+        "registry_delete:$effectiveKey\$RegistryValueName",
         "file_delete:$targetPath"
     )
     if (-not $SkipSessionLoad) {
         $plannedChanges = @("session_unload:$targetPath") + $plannedChanges
     }
 
-    if (-not $PSCmdlet.ShouldProcess($targetPath, "Remove per-user font '$RegistryValueName'")) {
+    if (-not $PSCmdlet.ShouldProcess($targetPath, "Remove $scopeLabel font '$RegistryValueName'")) {
         return [PSCustomObject]@{
             status           = 'what_if'
+            scope            = $Scope
             targetPath       = $targetPath
             registryValue    = $RegistryValueName
             plannedChanges   = $plannedChanges
@@ -595,7 +732,7 @@ function Remove-Font {
         $completed += "session_unload:$targetPath"
     }
 
-    Remove-ItemProperty -LiteralPath $HkcuFontsKey -Name $RegistryValueName -ErrorAction Stop
+    Remove-ItemProperty -LiteralPath $effectiveKey -Name $RegistryValueName -ErrorAction Stop
     $completed += "registry_delete:$RegistryValueName"
 
     Remove-Item -LiteralPath $targetPath -Force -ErrorAction Stop

@@ -157,7 +157,13 @@ def build_parser() -> argparse.ArgumentParser:
     install_sub.add_argument(
         "--yes",
         action="store_true",
-        help="Confirm and execute per-user installation.",
+        help="Confirm and execute installation.",
+    )
+    install_sub.add_argument(
+        "--scope",
+        choices=("user", "machine"),
+        default="user",
+        help="Installation scope: 'user' (default, HKCU) or 'machine' (all-users, requires elevation, ADR-014).",
     )
     install_sub.add_argument(
         "--json",
@@ -183,6 +189,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--yes",
         action="store_true",
         help="Confirm and execute removal.",
+    )
+    remove_sub.add_argument(
+        "--scope",
+        choices=("user", "machine"),
+        default="user",
+        help="Removal scope: 'user' (default, HKCU) or 'machine' (all-users, requires elevation, ADR-014).",
     )
     remove_sub.add_argument(
         "--json",
@@ -272,6 +284,7 @@ def main(
                 args.build_report_path,
                 dry_run=dry_run,
                 confirmed=bool(args.yes and not dry_run),
+                scope=args.scope,
             )
             if args.as_json:
                 print(json.dumps(op_result.to_dict(), indent=2), file=out)
@@ -285,6 +298,7 @@ def main(
                 args.family_or_file,
                 dry_run=dry_run,
                 confirmed=bool(args.yes and not dry_run),
+                scope=args.scope,
             )
             if args.as_json:
                 print(json.dumps(op_result.to_dict(), indent=2), file=out)

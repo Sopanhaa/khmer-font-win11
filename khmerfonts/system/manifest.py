@@ -25,6 +25,21 @@ def default_state_dir() -> Path:
     return Path.home() / ".local" / "share" / APP_DATA_FOLDER_NAME
 
 
+def default_machine_state_dir() -> Path:
+    """Return the machine-scope state directory under %PROGRAMDATA% (ADR-014)."""
+    program_data = os.environ.get("PROGRAMDATA")
+    if program_data:
+        return Path(program_data) / APP_DATA_FOLDER_NAME
+    return Path("/var/lib") / APP_DATA_FOLDER_NAME
+
+
+def state_dir_for_scope(scope: Literal["user", "machine"] = "user") -> Path:
+    """Return the default state directory for the requested installation scope."""
+    if scope == "machine":
+        return default_machine_state_dir()
+    return default_state_dir()
+
+
 def _read_state_list(path: Path, *, label: str) -> list[dict[str, Any]]:
     if not path.exists():
         return []

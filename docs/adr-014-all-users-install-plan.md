@@ -1,6 +1,6 @@
-# Proposed ADR-014: All-Users Font Installation Plan (Phase 4.5)
+# ADR-014: All-Users Font Installation Plan (Phase 4.5)
 
-- **Status:** Proposed (Design Only — Not Implemented)
+- **Status:** Approved & Implemented (v0.1.0-rc1+)
 - **Date:** 2026-12-10
 - **Depends On:** ADR-001 (No System Font Replacement), ADR-002 (Per-User Default), ADR-009 (PowerShell Bridge), ADR-011 (Manifest & Journal)
 

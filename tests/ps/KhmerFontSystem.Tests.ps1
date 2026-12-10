@@ -298,6 +298,66 @@ Describe 'KhmerFontSystem PowerShell Module (Pester 3.4.0)' {
         }
     }
 
+    Context 'Machine-scope (ADR-014) elevation, protected fonts, and WhatIf' {
+        It 'rejects non-elevated Install-Font -Scope machine' {
+            Mock -ModuleName KhmerFontSystem Test-IsElevated -MockWith { $false }
+            $machDir = Join-Path -Path $tempRoot -ChildPath 'mach_noelev'
+            New-Item -ItemType Directory -Path $machDir -Force | Out-Null
+
+            {
+                Install-Font `
+                    -SourceFile $srcFont `
+                    -TargetFileName 'SampleKhmer.ttf' `
+                    -RegistryValueName 'Sample Khmer (TrueType)' `
+                    -FamilyName 'Sample Khmer' `
+                    -Scope 'machine' `
+                    -MachineFontDir $machDir `
+                    -HklmFontsKey $fakeHklm `
+                    -SkipSessionLoad `
+                    -Confirm:$false
+            } | Should Throw 'ELEVATION_REQUIRED'
+        }
+
+        It 'rejects protected Windows system font names in machine scope' {
+            Mock -ModuleName KhmerFontSystem Test-IsElevated -MockWith { $true }
+            $machDir = Join-Path -Path $tempRoot -ChildPath 'mach_prot'
+            New-Item -ItemType Directory -Path $machDir -Force | Out-Null
+
+            {
+                Install-Font `
+                    -SourceFile $srcFont `
+                    -TargetFileName 'leelawui.ttf' `
+                    -RegistryValueName 'Leelawadee UI (TrueType)' `
+                    -FamilyName 'Leelawadee UI' `
+                    -Scope 'machine' `
+                    -MachineFontDir $machDir `
+                    -HklmFontsKey 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' `
+                    -SkipSessionLoad `
+                    -Confirm:$false
+            } | Should Throw 'SYSTEM_FONT_PROTECTED'
+        }
+
+        It 'supports -WhatIf in machine scope when elevated' {
+            Mock -ModuleName KhmerFontSystem Test-IsElevated -MockWith { $true }
+            $machDir = Join-Path -Path $tempRoot -ChildPath 'mach_whatif'
+            New-Item -ItemType Directory -Path $machDir -Force | Out-Null
+
+            $res = Install-Font `
+                -SourceFile $srcFont `
+                -TargetFileName 'SampleKhmer.ttf' `
+                -RegistryValueName 'Sample Khmer (TrueType)' `
+                -FamilyName 'Sample Khmer' `
+                -Scope 'machine' `
+                -MachineFontDir $machDir `
+                -HklmFontsKey 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' `
+                -SkipSessionLoad `
+                -WhatIf
+            $res.status | Should Be 'what_if'
+            $res.scope | Should Be 'machine'
+            (Join-Path -Path $machDir -ChildPath 'SampleKhmer.ttf') | Should Not Exist
+        }
+    }
+
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
     }
