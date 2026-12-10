@@ -165,7 +165,7 @@ Acceptance criteria: a backup reproduces the original files byte for byte; a res
 recreates per-user registrations recorded in the backup manifest; a restore refuses
 files whose hash does not match.
 
-### 3.12 Documentation (Implemented; project `LICENSE` pending approval)
+### 3.12 Documentation (Implemented)
 
 - Write the user guide: what the tool does and does not do (it does not change the
   default Windows UI font), how to choose a source font, how to install and remove.

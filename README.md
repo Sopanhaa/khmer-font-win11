@@ -2,7 +2,7 @@
 
 Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.13** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, `remove`, `backup`, and `restore`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, per-user install/remove, backup/restore, documentation/third-party notices, and integration/Pester test suite). Ready for Phase 4 hardening; project `LICENSE` approval and Gate G3 live Windows 11 VM verification remain before public v1.0 release (see [`docs/release-readiness-report.md`](docs/release-readiness-report.md)).
+> **Current status:** Phase 3 tasks **3.1–3.13** and Phase 4 hardening tools (**4.1** VM harness, **4.2** DirectWrite vs. HarfBuzz comparison generator, **4.3** interrupted-operation hardening) are implemented, and the repository is licensed under the **MIT License** ([`LICENSE`](LICENSE)). Gate G3 live Windows 11/10 VM verification and native Khmer review remain before public v1.0 release (see [`docs/release-readiness-report.md`](docs/release-readiness-report.md)).
 
 ## Architecture & Constraints
 
@@ -90,8 +90,8 @@ khmerfonts remove "Khmer System Noto" --yes
 
 ## Licensing
 
+- **Project license:** MIT License — see [`LICENSE`](LICENSE).
 - Third-party dependency, UCD, and candidate font notices are recorded in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
-- **Project license:** Pending owner approval (no `LICENSE` file has been added yet).
 
 ## Running Tests
 

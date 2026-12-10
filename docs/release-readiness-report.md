@@ -59,7 +59,7 @@ Verified across `tests/test_integration_noto.py`, `tests/ps/KhmerFontSystem.Test
 - **CLI Help Parity:** All 9 CLI entrypoints (`--help` and `inspect`, `validate`, `build`, `status`, `install`, `remove`, `backup`, `restore`) exit `0` and match documented flags in [`docs/user-guide.md`](user-guide.md) and [`README.md`](../README.md).
 - **Third-Party Notices:** [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) records `fontTools` (MIT), `uharfbuzz` (Apache-2.0), Unicode Character Database, and `Noto Sans Khmer v2.004` (SIL OFL 1.1, no RFN).
 - **Provisional Corpus Status:** `data/khmer-shaping-corpus.json` remains explicitly marked `"reviewedByNative": false` (awaiting native Khmer review).
-- **Unresolved Project `LICENSE`:** No repository `LICENSE` file has been created because the project owner has not yet approved a project license (e.g., MIT or Apache-2.0).
+- **Project `LICENSE`:** Approved and added as **MIT License** ([`LICENSE`](../LICENSE)), wired in `pyproject.toml`.
 
 ---
 
@@ -68,7 +68,7 @@ Verified across `tests/test_integration_noto.py`, `tests/ps/KhmerFontSystem.Test
 | Item | Status | Impact / Next Action |
 | --- | --- | --- |
 | **Gate G3 — Live Windows 11 VM Install/Remove** | **Pending** | Hyper-V (`Get-VM`) and Windows Sandbox (`WindowsSandbox.exe`) are unavailable on this Windows 11 Home host. Automated VM harness ([`scripts/verify_gate_g3_vm.ps1`](../scripts/verify_gate_g3_vm.ps1)) and checklist ([`docs/vm-verification-guide.md`](vm-verification-guide.md)) are ready for execution in a clean Windows 11 VM (Phase 4.1). |
-| **Project `LICENSE` Approval** | **Unresolved** | Owner must approve and commit a `LICENSE` file before any public release or package publication. |
+| **Project `LICENSE` Approval** | **Resolved (MIT)** | Repository `LICENSE` (MIT License) added and referenced in `pyproject.toml`, `README.md`, and `THIRD-PARTY-NOTICES.md`. |
 | **Phase 2b I5 — Uniscribe/DirectWrite vs. HarfBuzz** | **Open (Phase 4.2)** | Shaping verification currently validates via `uharfbuzz` only; visual/engine parity on Windows DirectWrite/Uniscribe is scheduled for Phase 4.2. |
 | **Phase 2b I9 — Native Khmer Review** | **Open (Phase 4.4)** | `data/khmer-codepoints.json` severity tiers and `data/khmer-shaping-corpus.json` (`reviewedByNative: false`) remain provisional pending native Khmer reader review. |
 
@@ -80,6 +80,5 @@ Verified across `tests/test_integration_noto.py`, `tests/ps/KhmerFontSystem.Test
 
 - **Approved to proceed:** Codebase, safety controls, build/shaping pipeline, backup/restore, Pester 3.4.0 tests, and documentation are complete and passing (`216/216` Python tests, `14/14` PowerShell tests, `ruff` & `mypy` clean).
 - **Required before public v1.0 release:**
-  1. Owner approval and creation of the repository `LICENSE` file.
-  2. Execution of Gate G3 in a clean Windows 11 VM (and Windows 10 22H2 per Phase 4.1) to confirm live `HKCU` registration and GDI/DirectWrite visibility.
-  3. Phase 4.2 DirectWrite/Uniscribe rendering check and Phase 4.4 native Khmer review of the character sets and shaping corpus.
+  1. Execution of Gate G3 in a clean Windows 11 VM (and Windows 10 22H2 per Phase 4.1) to confirm live `HKCU` registration and GDI/DirectWrite visibility.
+  2. Phase 4.2 DirectWrite/Uniscribe rendering review and Phase 4.4 native Khmer review of the character sets and shaping corpus.

@@ -2,7 +2,7 @@
 
 This document records the verified licenses and copyright notices of third-party software, data, and external candidate source fonts used by **Khmer-System-Fonts-Win11**.
 
-> **Project License Status (Unresolved):** No repository `LICENSE` file has been added yet because an open-source license for the `khmerfonts` Python/PowerShell codebase itself has not yet been formally approved by the project owner.
+> **Project License:** The `khmerfonts` Python and PowerShell codebase is licensed under the **MIT License** (see [`LICENSE`](LICENSE)). External source fonts processed by this tool remain under their own licenses (e.g., SIL OFL 1.1 for Noto Sans Khmer).
 
 ---
 
