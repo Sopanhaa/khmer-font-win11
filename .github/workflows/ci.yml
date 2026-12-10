@@ -1,10 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  # Manual trigger only so pushes do not get red X marks while GitHub Actions
+  # billing is locked. Re-enable push/pull_request once Actions billing is active.
+  workflow_dispatch:
 
 permissions:
   contents: read
