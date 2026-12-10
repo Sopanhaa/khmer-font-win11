@@ -16,7 +16,7 @@ Related documents: [`architecture.md`](architecture.md),
 | 1 | Research | Complete | `research.md`, `windows-font-architecture.md`, `compatibility.md` |
 | 2 | Architecture and review | Complete, pending approval | `architecture.md`, `technical-decisions.md`, this document |
 | 2b | Open investigations | Partially complete (read-only local & font investigations done; VM & native review items open) | Answers to the questions that block implementation tasks (section 2) |
-| 3 | Implementation | In progress — tasks 3.1–3.11 complete (Gate G3 pending VM test) | All tasks in section 3 with their acceptance criteria met |
+| 3 | Implementation | In progress — tasks 3.1–3.12 complete (project `LICENSE` pending approval; Gate G3 pending VM test) | All tasks in section 3 with their acceptance criteria met |
 | 4 | Hardening and release | Not started | Validation on clean virtual machines; documentation complete |
 
 Phase 2b can run in parallel with the early Phase 3 tasks, because those tasks are pure
@@ -165,7 +165,7 @@ Acceptance criteria: a backup reproduces the original files byte for byte; a res
 recreates per-user registrations recorded in the backup manifest; a restore refuses
 files whose hash does not match.
 
-### 3.12 Documentation
+### 3.12 Documentation (Implemented; project `LICENSE` pending approval)
 
 - Write the user guide: what the tool does and does not do (it does not change the
   default Windows UI font), how to choose a source font, how to install and remove.

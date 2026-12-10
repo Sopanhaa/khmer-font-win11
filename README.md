@@ -2,7 +2,7 @@
 
 Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.11** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, `remove`, `backup`, and `restore`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, per-user install/remove, and backup/restore). Documentation (`3.12`) and test suite completion (`3.13`) remain.
+> **Current status:** Phase 3 tasks **3.1–3.12** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, `remove`, `backup`, and `restore`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, per-user install/remove, backup/restore, and documentation/third-party notices). Project `LICENSE` selection and test suite completion (`3.13`) remain.
 
 ## Architecture & Constraints
 
@@ -78,6 +78,18 @@ khmerfonts remove "Khmer System Noto" --yes
 | `5` | Windows or PowerShell environment not supported |
 | `6` | System operation failed (or rolled back) |
 | `7` | System operation left state needing attention |
+
+## Documentation
+
+- [`docs/user-guide.md`](docs/user-guide.md) — installation, CLI commands, dry-run/confirmation, backup/restore, safety limits, and troubleshooting.
+- [`docs/developer-guide.md`](docs/developer-guide.md) — architecture, processing pipeline, HarfBuzz shaping, PowerShell bridge, manifest/journal, and testing.
+- [`docs/architecture.md`](docs/architecture.md) · [`docs/technical-decisions.md`](docs/technical-decisions.md) · [`docs/development-roadmap.md`](docs/development-roadmap.md)
+- [`docs/font-layout-analysis.md`](docs/font-layout-analysis.md) · [`docs/khmer-character-review.md`](docs/khmer-character-review.md)
+
+## Licensing
+
+- Third-party dependency, UCD, and candidate font notices are recorded in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+- **Project license:** Pending owner approval (no `LICENSE` file has been added yet).
 
 ## Running Tests
 
