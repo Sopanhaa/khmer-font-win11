@@ -4,16 +4,19 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import uuid
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
 from khmerfonts.errors import ConfigError, RollbackRequiredError, SystemOperationError
 from khmerfonts.fontengine import analyze_font
+from khmerfonts.fontengine.build import build_font
 from khmerfonts.fontengine.process.common import file_sha256
 from khmerfonts.logging_setup import get_logger
-from khmerfonts.model import JournalEntry, ManifestEntry, OperationResult
+from khmerfonts.model import InstanceConfig, JournalEntry, ManifestEntry, OperationResult
 from khmerfonts.psbridge import CommandRunner, invoke_powershell
 from khmerfonts.system.compatibility import check_compatibility
 from khmerfonts.system.manifest import (
@@ -669,3 +672,109 @@ def inspect_pending_journal(state_dir: Path | None = None) -> list[dict[str, Any
             }
         )
     return reports
+
+
+def _auto_detect_license_files(source_font: Path) -> tuple[Path, ...]:
+    found: list[Path] = []
+    for candidate_name in ("OFL.txt", "LICENSE.txt", "LICENSE"):
+        candidate = source_font.parent / candidate_name
+        if candidate.is_file():
+            found.append(candidate)
+    return tuple(found)
+
+
+def _derive_default_family_name(raw_family: str) -> str:
+    clean = re.sub(r"\s+", " ", raw_family).strip() or "Custom"
+    if clean.casefold().startswith("khmer system "):
+        return clean
+    return f"Khmer System {clean}"
+
+
+def _slugify(name: str) -> str:
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-").lower()
+    return slug or "khmer-font"
+
+
+def install_font_direct(
+    source_font_path: str | Path,
+    *,
+    family_name: str | None = None,
+    output_dir: str | Path | None = None,
+    license_files: Sequence[str | Path] = (),
+    dry_run: bool = True,
+    confirmed: bool = False,
+    scope: Literal["user", "machine"] = "user",
+    state_dir: Path | None = None,
+    user_font_dir: str | None = None,
+    machine_font_dir: str | None = None,
+    hkcu_fonts_key: str | None = None,
+    hklm_fonts_key: str | None = None,
+    skip_session_load: bool = False,
+    runner: CommandRunner | None = None,
+) -> OperationResult:
+    """One-command workflow: inspect, build, HarfBuzz-verify, and install a .ttf/.otf font."""
+    src = Path(source_font_path).resolve()
+    if not src.is_file():
+        raise ConfigError(
+            f"Source font file not found: {src}",
+            code="SOURCE_NOT_FOUND",
+            detail=str(src),
+        )
+
+    effective_state_dir = state_dir if state_dir is not None else state_dir_for_scope(scope)
+    _ensure_no_pending_journal(effective_state_dir)
+
+    report = analyze_font(src)
+    info = report.font_info
+    source_family = (
+        info.names.get("typographic_family")
+        or info.names.get("family")
+        or src.stem
+    )
+    target_family = (
+        family_name.strip()
+        if family_name and family_name.strip()
+        else _derive_default_family_name(source_family)
+    )
+
+    axis_tags = {a.tag for a in info.axes}
+    instances: tuple[InstanceConfig, ...] = ()
+    if info.is_variable and "wght" in axis_tags:
+        base_axes = {"wdth": 100.0} if "wdth" in axis_tags else {}
+        instances = (
+            InstanceConfig(name="Regular", axes={**base_axes, "wght": 400.0}),
+            InstanceConfig(name="Bold", axes={**base_axes, "wght": 700.0}),
+        )
+
+    lic_paths = (
+        tuple(Path(p) for p in license_files)
+        if license_files
+        else _auto_detect_license_files(src)
+    )
+    build_dir = (
+        Path(output_dir)
+        if output_dir is not None
+        else (effective_state_dir / "builds" / _slugify(target_family))
+    )
+
+    build_report = build_font(
+        src,
+        build_dir,
+        target_family,
+        instances=instances,
+        license_files=lic_paths,
+    )
+
+    return install_from_build_report(
+        build_report.report_path,
+        dry_run=dry_run,
+        confirmed=confirmed,
+        scope=scope,
+        state_dir=effective_state_dir,
+        user_font_dir=user_font_dir,
+        machine_font_dir=machine_font_dir,
+        hkcu_fonts_key=hkcu_fonts_key,
+        hklm_fonts_key=hklm_fonts_key,
+        skip_session_load=skip_session_load,
+        runner=runner,
+    )

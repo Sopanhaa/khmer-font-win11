@@ -56,9 +56,13 @@ khmerfonts status
 khmerfonts status --family "Khmer System Noto" --json
 ```
 
-Plan (dry-run by default) or execute per-user installation, removal, backup, and restore:
+Plan (dry-run by default) or execute 1-command installation directly from a `.ttf`/`.otf` (or from `build-report.json`), plus backup, restore, and removal:
 
 ```powershell
+# 1-command build, verify, and install directly from a source font
+khmerfonts install path\to\NotoSansKhmer-VariableFont_wdth,wght.ttf --yes
+
+# Or install from an existing build-report.json
 khmerfonts install out\build-report.json
 khmerfonts install out\build-report.json --yes
 khmerfonts install out\build-report.json --scope machine --yes   # elevated all-users (ADR-014)

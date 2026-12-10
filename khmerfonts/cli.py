@@ -25,6 +25,7 @@ from khmerfonts.model import (
 from khmerfonts.system.backup import create_backup
 from khmerfonts.system.compatibility import get_system_status
 from khmerfonts.system.operations import (
+    install_font_direct,
     install_from_build_report,
     remove_installed_font,
 )
@@ -146,9 +147,28 @@ def build_parser() -> argparse.ArgumentParser:
 
     install_sub = subparsers.add_parser(
         "install",
-        help="Plan or install built fonts per-user from a build-report.json file.",
+        help="Plan or install fonts from a build-report.json OR directly from a .ttf/.otf source font.",
     )
-    install_sub.add_argument("build_report_path", help="Path to build-report.json.")
+    install_sub.add_argument(
+        "build_report_path",
+        help="Path to build-report.json or directly to a .ttf/.otf font file (1-command build + install).",
+    )
+    install_sub.add_argument(
+        "--family",
+        default=None,
+        help="Target family name when installing directly from a .ttf/.otf font (auto-generated if omitted).",
+    )
+    install_sub.add_argument(
+        "--output-dir",
+        default=None,
+        help="Optional build output directory when installing directly from a .ttf/.otf font.",
+    )
+    install_sub.add_argument(
+        "--license",
+        action="append",
+        default=[],
+        help="Accompanying licence file(s) for RFN verification (auto-detects sibling OFL.txt if omitted).",
+    )
     install_sub.add_argument(
         "--dry-run",
         action="store_true",
@@ -280,12 +300,24 @@ def main(
 
         if args.command == "install":
             dry_run = bool(args.dry_run or not args.yes)
-            op_result = install_from_build_report(
-                args.build_report_path,
-                dry_run=dry_run,
-                confirmed=bool(args.yes and not dry_run),
-                scope=args.scope,
-            )
+            target_path = Path(args.build_report_path)
+            if target_path.suffix.lower() in (".ttf", ".otf"):
+                op_result = install_font_direct(
+                    target_path,
+                    family_name=args.family,
+                    output_dir=args.output_dir,
+                    license_files=args.license,
+                    dry_run=dry_run,
+                    confirmed=bool(args.yes and not dry_run),
+                    scope=args.scope,
+                )
+            else:
+                op_result = install_from_build_report(
+                    target_path,
+                    dry_run=dry_run,
+                    confirmed=bool(args.yes and not dry_run),
+                    scope=args.scope,
+                )
             if args.as_json:
                 print(json.dumps(op_result.to_dict(), indent=2), file=out)
             else:
