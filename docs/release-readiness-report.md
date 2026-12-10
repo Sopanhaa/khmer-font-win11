@@ -67,7 +67,7 @@ Verified across `tests/test_integration_noto.py`, `tests/ps/KhmerFontSystem.Test
 
 | Item | Status | Impact / Next Action |
 | --- | --- | --- |
-| **Gate G3 — Live Windows 11 VM Install/Remove** | **Pending** | Hyper-V (`Get-VM`) and Windows Sandbox (`WindowsSandbox.exe`) are unavailable on this Windows 11 Home host. Live `HKCU` install, `AddFontResourceExW` / `WM_FONTCHANGE` GDI/DirectWrite visibility, and removal must be verified in a clean Windows 11 VM (Phase 4.1). |
+| **Gate G3 — Live Windows 11 VM Install/Remove** | **Pending** | Hyper-V (`Get-VM`) and Windows Sandbox (`WindowsSandbox.exe`) are unavailable on this Windows 11 Home host. Automated VM harness ([`scripts/verify_gate_g3_vm.ps1`](../scripts/verify_gate_g3_vm.ps1)) and checklist ([`docs/vm-verification-guide.md`](vm-verification-guide.md)) are ready for execution in a clean Windows 11 VM (Phase 4.1). |
 | **Project `LICENSE` Approval** | **Unresolved** | Owner must approve and commit a `LICENSE` file before any public release or package publication. |
 | **Phase 2b I5 — Uniscribe/DirectWrite vs. HarfBuzz** | **Open (Phase 4.2)** | Shaping verification currently validates via `uharfbuzz` only; visual/engine parity on Windows DirectWrite/Uniscribe is scheduled for Phase 4.2. |
 | **Phase 2b I9 — Native Khmer Review** | **Open (Phase 4.4)** | `data/khmer-codepoints.json` severity tiers and `data/khmer-shaping-corpus.json` (`reviewedByNative: false`) remain provisional pending native Khmer reader review. |

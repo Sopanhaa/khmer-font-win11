@@ -86,6 +86,7 @@ khmerfonts remove "Khmer System Noto" --yes
 - [`docs/architecture.md`](docs/architecture.md) · [`docs/technical-decisions.md`](docs/technical-decisions.md) · [`docs/development-roadmap.md`](docs/development-roadmap.md)
 - [`docs/font-layout-analysis.md`](docs/font-layout-analysis.md) · [`docs/khmer-character-review.md`](docs/khmer-character-review.md)
 - [`docs/release-readiness-report.md`](docs/release-readiness-report.md) — Phase 3.13 test results, Gate G3 status, and release-readiness recommendation.
+- [`docs/vm-verification-guide.md`](docs/vm-verification-guide.md) — Phase 4.1 / Gate G3 clean Windows VM verification checklist and harness ([`scripts/verify_gate_g3_vm.ps1`](scripts/verify_gate_g3_vm.ps1)).
 
 ## Licensing
 
