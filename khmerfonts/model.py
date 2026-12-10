@@ -617,7 +617,7 @@ class JournalEntry:
     """Durable operation journal entry written before mutating system state."""
 
     operation_id: str
-    operation: Literal["install", "remove"]
+    operation: Literal["install", "remove", "backup", "restore"]
     state: Literal["planned", "completed", "rolled_back", "needs_attention"]
     timestamp: str
     target_family: str
@@ -645,7 +645,7 @@ class OperationResult:
     """Outcome of a planned or executed install/remove operation."""
 
     status: Literal["ok", "failed", "cancelled", "what_if"]
-    operation: Literal["install", "remove"]
+    operation: Literal["install", "remove", "backup", "restore"]
     dry_run: bool
     planned_changes: tuple[str, ...]
     completed_changes: tuple[str, ...]
@@ -665,4 +665,42 @@ class OperationResult:
             "journal_entry": (
                 self.journal_entry.to_dict() if self.journal_entry is not None else None
             ),
+        }
+
+
+@dataclass(frozen=True)
+class BackupEntry:
+    """One font entry recorded in a backup manifest."""
+
+    entry_id: str
+    family: str
+    style: str
+    backup_file: str
+    original_path: str
+    sha256: str
+    registry_hive: str
+    registry_key: str
+    registry_value_name: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class BackupManifest:
+    """Manifest stored inside a backup directory."""
+
+    schema_version: int
+    backup_id: str
+    created_at: str
+    backup_dir: str
+    entries: tuple[BackupEntry, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schemaVersion": self.schema_version,
+            "backup_id": self.backup_id,
+            "created_at": self.created_at,
+            "backup_dir": self.backup_dir,
+            "entries": [entry.to_dict() for entry in self.entries],
         }

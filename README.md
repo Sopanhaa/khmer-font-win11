@@ -2,7 +2,7 @@
 
 Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.10** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, and `remove`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, and per-user install/remove with manifest/journal). Backup/restore (`3.11+`) is not yet implemented.
+> **Current status:** Phase 3 tasks **3.1–3.11** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, CLI commands `inspect`, `validate`, `build`, `status`, `install`, `remove`, `backup`, and `restore`, font processing pipeline, HarfBuzz shaping verification, atomic build/export, per-user install/remove, and backup/restore). Documentation (`3.12`) and test suite completion (`3.13`) remain.
 
 ## Architecture & Constraints
 
@@ -56,12 +56,13 @@ khmerfonts status
 khmerfonts status --family "Khmer System Noto" --json
 ```
 
-Plan (dry-run by default) or execute per-user installation and removal:
+Plan (dry-run by default) or execute per-user installation, removal, backup, and restore:
 
 ```powershell
 khmerfonts install out\build-report.json
 khmerfonts install out\build-report.json --yes
-khmerfonts remove "Khmer System Noto"
+khmerfonts backup --family "Khmer System Noto"
+khmerfonts restore "%LOCALAPPDATA%\KhmerSystemFonts\backups\<timestamp>" --yes
 khmerfonts remove "Khmer System Noto" --yes
 ```
 

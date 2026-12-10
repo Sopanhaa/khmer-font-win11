@@ -89,6 +89,34 @@ try {
             $data = Remove-Font @splat
             $status = if ($data.status -eq 'what_if') { 'what_if' } else { 'ok' }
         }
+        'New-Backup' {
+            $splat = @{ Confirm = $false }
+            if ($null -ne $params) {
+                if ($params.PSObject.Properties['backupDir']) { $splat['BackupDir'] = [string]$params.backupDir }
+                if ($params.PSObject.Properties['items']) { $splat['Items'] = @($params.items) }
+                if ($params.PSObject.Properties['whatIf'] -and [bool]$params.whatIf) { $splat['WhatIf'] = $true }
+            }
+            $data = New-Backup @splat
+            $status = if ($data.status -eq 'what_if') { 'what_if' } else { 'ok' }
+        }
+        'Restore-Backup' {
+            $splat = @{ Confirm = $false }
+            if ($null -ne $params) {
+                if ($params.PSObject.Properties['backupFile']) { $splat['BackupFile'] = [string]$params.backupFile }
+                if ($params.PSObject.Properties['targetFileName']) { $splat['TargetFileName'] = [string]$params.targetFileName }
+                if ($params.PSObject.Properties['registryValueName']) { $splat['RegistryValueName'] = [string]$params.registryValueName }
+                if ($params.PSObject.Properties['familyName']) { $splat['FamilyName'] = [string]$params.familyName }
+                if ($params.PSObject.Properties['expectedSha256']) { $splat['ExpectedSha256'] = [string]$params.expectedSha256 }
+                if ($params.PSObject.Properties['userFontDir'] -and $params.userFontDir) { $splat['UserFontDir'] = [string]$params.userFontDir }
+                if ($params.PSObject.Properties['hkcuFontsKey'] -and $params.hkcuFontsKey) { $splat['HkcuFontsKey'] = [string]$params.hkcuFontsKey }
+                if ($params.PSObject.Properties['hklmFontsKey'] -and $params.hklmFontsKey) { $splat['HklmFontsKey'] = [string]$params.hklmFontsKey }
+                if ($params.PSObject.Properties['skipSessionLoad'] -and [bool]$params.skipSessionLoad) { $splat['SkipSessionLoad'] = $true }
+                if ($params.PSObject.Properties['simulateFailureAfter'] -and $params.simulateFailureAfter) { $splat['SimulateFailureAfter'] = [string]$params.simulateFailureAfter }
+                if ($params.PSObject.Properties['whatIf'] -and [bool]$params.whatIf) { $splat['WhatIf'] = $true }
+            }
+            $data = Restore-Backup @splat
+            $status = if ($data.status -eq 'what_if') { 'what_if' } else { 'ok' }
+        }
         default {
             $errors += [PSCustomObject]@{
                 code    = 'UNKNOWN_OPERATION'

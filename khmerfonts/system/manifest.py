@@ -148,7 +148,7 @@ def load_journal(state_dir: Path | None = None) -> list[JournalEntry]:
         try:
             op_raw = str(item["operation"])
             state_raw = str(item["state"])
-            if op_raw not in ("install", "remove") or state_raw not in (
+            if op_raw not in ("install", "remove", "backup", "restore") or state_raw not in (
                 "planned",
                 "completed",
                 "rolled_back",
@@ -161,7 +161,9 @@ def load_journal(state_dir: Path | None = None) -> list[JournalEntry]:
             entries.append(
                 JournalEntry(
                     operation_id=str(item["operation_id"]),
-                    operation=cast(Literal["install", "remove"], op_raw),
+                    operation=cast(
+                        Literal["install", "remove", "backup", "restore"], op_raw
+                    ),
                     state=cast(
                         Literal["planned", "completed", "rolled_back", "needs_attention"],
                         state_raw,

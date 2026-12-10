@@ -16,16 +16,19 @@ from khmerfonts.fontengine import analyze_font
 from khmerfonts.fontengine.build import build_from_config
 from khmerfonts.logging_setup import get_logger, setup_logging
 from khmerfonts.model import (
+    BackupManifest,
     BuildReport,
     InspectionReport,
     OperationResult,
     SystemStatusReport,
 )
+from khmerfonts.system.backup import create_backup
 from khmerfonts.system.compatibility import get_system_status
 from khmerfonts.system.operations import (
     install_from_build_report,
     remove_installed_font,
 )
+from khmerfonts.system.restore import restore_backup
 
 logger = get_logger(__name__)
 
@@ -188,6 +191,52 @@ def build_parser() -> argparse.ArgumentParser:
         help="Emit structured JSON output to stdout.",
     )
 
+    backup_sub = subparsers.add_parser(
+        "backup",
+        help="Back up managed per-user fonts without modifying system state.",
+    )
+    backup_sub.add_argument(
+        "--family",
+        default=None,
+        help="Optional family name or filename to back up (defaults to all managed fonts).",
+    )
+    backup_sub.add_argument(
+        "--backup-id",
+        default=None,
+        help="Optional backup folder identifier.",
+    )
+    backup_sub.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Emit structured JSON output to stdout.",
+    )
+
+    restore_sub = subparsers.add_parser(
+        "restore",
+        help="Plan or restore per-user fonts from a verified backup directory.",
+    )
+    restore_sub.add_argument(
+        "backup_path",
+        help="Path to a backup directory or its manifest.json.",
+    )
+    restore_sub.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Show planned changes without restoring (default unless --yes is given).",
+    )
+    restore_sub.add_argument(
+        "--yes",
+        action="store_true",
+        help="Confirm and execute per-user restore.",
+    )
+    restore_sub.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Emit structured JSON output to stdout.",
+    )
+
     return parser
 
 
@@ -234,6 +283,30 @@ def main(
             dry_run = bool(args.dry_run or not args.yes)
             op_result = remove_installed_font(
                 args.family_or_file,
+                dry_run=dry_run,
+                confirmed=bool(args.yes and not dry_run),
+            )
+            if args.as_json:
+                print(json.dumps(op_result.to_dict(), indent=2), file=out)
+            else:
+                print(_format_operation_result(op_result), file=out)
+            return EXIT_SUCCESS
+
+        if args.command == "backup":
+            bkp_manifest = create_backup(
+                args.family,
+                backup_id=args.backup_id,
+            )
+            if args.as_json:
+                print(json.dumps(bkp_manifest.to_dict(), indent=2), file=out)
+            else:
+                print(_format_backup_manifest(bkp_manifest), file=out)
+            return EXIT_SUCCESS
+
+        if args.command == "restore":
+            dry_run = bool(args.dry_run or not args.yes)
+            op_result = restore_backup(
+                args.backup_path,
                 dry_run=dry_run,
                 confirmed=bool(args.yes and not dry_run),
             )
@@ -434,6 +507,21 @@ def _format_operation_result(result: OperationResult) -> str:
     if result.journal_entry is not None:
         lines.append(
             f"Journal: {result.journal_entry.operation_id} ({result.journal_entry.state})"
+        )
+    return "\n".join(lines)
+
+
+def _format_backup_manifest(manifest: BackupManifest) -> str:
+    lines: list[str] = [
+        f"Backup ID: {manifest.backup_id}",
+        f"Directory: {manifest.backup_dir}",
+        f"Created:   {manifest.created_at}",
+        f"Entries ({len(manifest.entries)}):",
+    ]
+    for entry in manifest.entries:
+        lines.append(
+            f"  - {entry.family} ({entry.style}): {entry.backup_file} "
+            f"(sha256={entry.sha256[:12]})"
         )
     return "\n".join(lines)
 

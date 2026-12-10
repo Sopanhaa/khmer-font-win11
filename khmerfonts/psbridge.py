@@ -26,6 +26,8 @@ ALLOWED_PS_OPERATIONS: frozenset[str] = frozenset(
         "Test-Compatibility",
         "Install-Font",
         "Remove-Font",
+        "New-Backup",
+        "Restore-Backup",
     }
 )
 

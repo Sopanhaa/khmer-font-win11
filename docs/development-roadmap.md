@@ -16,7 +16,7 @@ Related documents: [`architecture.md`](architecture.md),
 | 1 | Research | Complete | `research.md`, `windows-font-architecture.md`, `compatibility.md` |
 | 2 | Architecture and review | Complete, pending approval | `architecture.md`, `technical-decisions.md`, this document |
 | 2b | Open investigations | Partially complete (read-only local & font investigations done; VM & native review items open) | Answers to the questions that block implementation tasks (section 2) |
-| 3 | Implementation | In progress — tasks 3.1–3.10 complete (Gate G3 pending VM test) | All tasks in section 3 with their acceptance criteria met |
+| 3 | Implementation | In progress — tasks 3.1–3.11 complete (Gate G3 pending VM test) | All tasks in section 3 with their acceptance criteria met |
 | 4 | Hardening and release | Not started | Validation on clean virtual machines; documentation complete |
 
 Phase 2b can run in parallel with the early Phase 3 tasks, because those tasks are pure
@@ -157,7 +157,7 @@ registry or font folders.
 **Gate G3:** in a virtual machine, the per-user installation of a font built in G2 is
 visible to applications, and removal leaves no registration behind.
 
-### 3.11 Backup and restore
+### 3.11 Backup and restore (Implemented)
 
 - Implement `New-Backup` and `Restore-Backup`, the `backup` and `restore` commands.
 

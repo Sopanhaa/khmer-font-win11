@@ -306,3 +306,61 @@ def test_cli_install_and_remove_dry_run_and_confirmed(
     rc_rm = main(["remove", "Khmer System CLI Ops", "--yes", "--json"], stdout=out_rm, stderr=io.StringIO())
     assert rc_rm == 0
     assert json.loads(out_rm.getvalue())["status"] == "ok"
+
+
+def test_cli_backup_and_restore_commands(
+    variable_source_path: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from khmerfonts.fontengine.build import build_font
+    from khmerfonts.model import InstanceConfig
+    from khmerfonts.psbridge import invoke_powershell
+    from tests.test_restore import _full_runner
+    from tests.test_shaping import SYNTHETIC_CORPUS
+    from tests.test_system_operations import FakeWindowsEnvironment
+
+    out_dir = tmp_path / "build"
+    build_font(
+        variable_source_path,
+        out_dir,
+        "Khmer System CLI Bkp",
+        instances=(InstanceConfig(name="Regular", axes={"wght": 400.0, "wdth": 100.0}),),
+        corpus=SYNTHETIC_CORPUS,
+    )
+    report_path = out_dir / "build-report.json"
+    state_dir = tmp_path / "state"
+    fake_env = FakeWindowsEnvironment(tmp_path / "UserFonts")
+    runner = _full_runner(fake_env)
+
+    def run_ps(op: str, params=None, **_kw):
+        return invoke_powershell(op, params, runner=runner)
+
+    monkeypatch.setattr("khmerfonts.system.manifest.default_state_dir", lambda: state_dir)
+    monkeypatch.setattr("khmerfonts.system.backup.default_state_dir", lambda: state_dir)
+    monkeypatch.setattr("khmerfonts.system.compatibility.invoke_powershell", run_ps)
+    monkeypatch.setattr("khmerfonts.system.operations.invoke_powershell", run_ps)
+    monkeypatch.setattr("khmerfonts.system.backup.invoke_powershell", run_ps)
+    monkeypatch.setattr("khmerfonts.system.restore.invoke_powershell", run_ps)
+
+    assert main(["install", str(report_path), "--yes"], stdout=io.StringIO(), stderr=io.StringIO()) == 0
+
+    out_bkp = io.StringIO()
+    rc_bkp = main(
+        ["backup", "--family", "Khmer System CLI Bkp", "--backup-id", "cli-snap", "--json"],
+        stdout=out_bkp,
+        stderr=io.StringIO(),
+    )
+    assert rc_bkp == 0
+    bkp_payload = json.loads(out_bkp.getvalue())
+    bkp_dir = bkp_payload["backup_dir"]
+
+    assert main(["remove", "Khmer System CLI Bkp", "--yes"], stdout=io.StringIO(), stderr=io.StringIO()) == 0
+
+    # Dry-run restore
+    out_dry = io.StringIO()
+    assert main(["restore", bkp_dir, "--json"], stdout=out_dry, stderr=io.StringIO()) == 0
+    assert json.loads(out_dry.getvalue())["status"] == "what_if"
+
+    # Confirmed restore
+    out_res = io.StringIO()
+    assert main(["restore", bkp_dir, "--yes", "--json"], stdout=out_res, stderr=io.StringIO()) == 0
+    assert json.loads(out_res.getvalue())["status"] == "ok"

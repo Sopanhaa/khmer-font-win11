@@ -614,4 +614,134 @@ function Remove-Font {
     }
 }
 
-Export-ModuleMember -Function Get-Environment, Get-Inventory, Test-Compatibility, Install-Font, Remove-Font
+function New-Backup {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Low')]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$BackupDir,
+
+        [Parameter(Mandatory = $true)]
+        [object[]]$Items
+    )
+
+    if (-not $BackupDir) {
+        throw 'BACKUP_DIR_MISSING: BackupDir is required'
+    }
+    $resolvedBackupDir = [System.IO.Path]::GetFullPath($BackupDir)
+    if ($env:WINDIR) {
+        $winFonts = [System.IO.Path]::GetFullPath((Join-Path -Path $env:WINDIR -ChildPath 'Fonts')).TrimEnd('\') + '\'
+        if ($resolvedBackupDir.StartsWith($winFonts, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "SYSTEM_FONT_DIR_FORBIDDEN: Cannot create backup inside Windows Fonts directory: $resolvedBackupDir"
+        }
+    }
+    if (Test-Path -LiteralPath $resolvedBackupDir) {
+        throw "BACKUP_ALREADY_EXISTS: Backup directory already exists: $resolvedBackupDir"
+    }
+
+    $planned = @()
+    foreach ($item in $Items) {
+        $fileName = [string]$item.backupFile
+        if (-not $fileName -or $fileName.Contains('..') -or $fileName.Contains('\') -or $fileName.Contains('/')) {
+            throw "PATH_TRAVERSAL_REJECTED: Invalid backup filename '$fileName'"
+        }
+        $src = [string]$item.sourceFile
+        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) {
+            throw "SOURCE_NOT_FOUND: Source font file not found: $src"
+        }
+        $planned += "backup:$src->$(Join-Path -Path $resolvedBackupDir -ChildPath $fileName)"
+    }
+
+    if (-not $PSCmdlet.ShouldProcess($resolvedBackupDir, 'Create font backup')) {
+        return [PSCustomObject]@{
+            status           = 'what_if'
+            backupDir        = $resolvedBackupDir
+            plannedChanges   = $planned
+            completedChanges = @()
+        }
+    }
+
+    $parentDir = Split-Path -Path $resolvedBackupDir -Parent
+    if ($parentDir -and -not (Test-Path -LiteralPath $parentDir -PathType Container)) {
+        New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
+    }
+
+    $stagingDir = "$resolvedBackupDir.tmp.$([System.Guid]::NewGuid().ToString('N').Substring(0, 8))"
+    $completed = @()
+    try {
+        New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
+        foreach ($item in $Items) {
+            $src = [string]$item.sourceFile
+            $fileName = [string]$item.backupFile
+            $expectedSha = [string]$item.expectedSha256
+
+            $srcSha = Get-FileSha256Hex -Path $src
+            if ($expectedSha -and (-not $srcSha.Equals($expectedSha.ToLowerInvariant()))) {
+                throw "SOURCE_HASH_MISMATCH: Source font SHA-256 '$srcSha' differs from expected '$expectedSha'"
+            }
+
+            $dest = Join-Path -Path $stagingDir -ChildPath $fileName
+            Copy-Item -LiteralPath $src -Destination $dest -ErrorAction Stop
+            $copiedSha = Get-FileSha256Hex -Path $dest
+            if ($copiedSha -ne $srcSha) {
+                throw "BACKUP_COPY_FAILED: Backup copy hash mismatch for '$fileName'"
+            }
+            $completed += "copied:$fileName"
+        }
+
+        Move-Item -LiteralPath $stagingDir -Destination $resolvedBackupDir -ErrorAction Stop
+        return [PSCustomObject]@{
+            status           = 'ok'
+            backupDir        = $resolvedBackupDir
+            plannedChanges   = $planned
+            completedChanges = $completed
+        }
+    } catch {
+        if (Test-Path -LiteralPath $stagingDir) {
+            Remove-Item -LiteralPath $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        throw
+    }
+}
+
+function Restore-Backup {
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$BackupFile,
+
+        [Parameter(Mandatory = $true)]
+        [string]$TargetFileName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$RegistryValueName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$FamilyName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$ExpectedSha256,
+
+        [string]$UserFontDir = $(if ($env:LOCALAPPDATA) { Join-Path -Path $env:LOCALAPPDATA -ChildPath 'Microsoft\Windows\Fonts' } else { '' }),
+        [string]$HkcuFontsKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts',
+        [string]$HklmFontsKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts',
+        [switch]$SkipSessionLoad,
+        [ValidateSet('', 'copy', 'registry')]
+        [string]$SimulateFailureAfter = ''
+    )
+
+    return Install-Font `
+        -SourceFile $BackupFile `
+        -TargetFileName $TargetFileName `
+        -RegistryValueName $RegistryValueName `
+        -FamilyName $FamilyName `
+        -ExpectedSha256 $ExpectedSha256 `
+        -UserFontDir $UserFontDir `
+        -HkcuFontsKey $HkcuFontsKey `
+        -HklmFontsKey $HklmFontsKey `
+        -SkipSessionLoad:$SkipSessionLoad `
+        -SimulateFailureAfter $SimulateFailureAfter `
+        -Confirm:$false `
+        -WhatIf:(-not $PSCmdlet.ShouldProcess($TargetFileName, "Restore per-user font '$RegistryValueName'"))
+}
+
+Export-ModuleMember -Function Get-Environment, Get-Inventory, Test-Compatibility, Install-Font, Remove-Font, New-Backup, Restore-Backup
