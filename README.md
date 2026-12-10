@@ -61,9 +61,11 @@ Plan (dry-run by default) or execute per-user installation, removal, backup, and
 ```powershell
 khmerfonts install out\build-report.json
 khmerfonts install out\build-report.json --yes
+khmerfonts install out\build-report.json --scope machine --yes   # elevated all-users (ADR-014)
 khmerfonts backup --family "Khmer System Noto"
 khmerfonts restore "%LOCALAPPDATA%\KhmerSystemFonts\backups\<timestamp>" --yes
 khmerfonts remove "Khmer System Noto" --yes
+khmerfonts remove "Khmer System Noto" --scope machine --yes      # elevated all-users (ADR-014)
 ```
 
 ### Exit Codes

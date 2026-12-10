@@ -16,10 +16,11 @@ All notable changes to **Khmer-System-Fonts-Win11** are documented in this file.
 - **Windows Per-User Lifecycle (`status`, `install`, `remove`, `backup`, `restore`):**
   - Safe PowerShell 5.1+ bridge (`ps/KhmerFontSystem.psm1`, `ps/kfs.ps1`), read-only inventory & collision checks, dry-run/confirmation gates, atomic manifest & journal tracking, rollback on failure or `KeyboardInterrupt`, and byte-identical SHA-256 verified backup/restore.
 - **Testing & Hardening:**
-  - 221 `pytest` tests (unit, real `Noto Sans Khmer v2.004` integration, interrupted-operation crash/Ctrl+C recovery, opt-in real Windows `-WhatIf`) and 14 Pester 3.4.0 PowerShell tests.
+  - 225 `pytest` tests (unit, real `Noto Sans Khmer v2.004` integration, interrupted-operation crash/Ctrl+C recovery, elevated `--scope machine`, opt-in real Windows `-WhatIf`) and 17 Pester 3.4.0 PowerShell tests.
   - Phase 4.1 clean Windows VM Gate G3 harness (`scripts/verify_gate_g3_vm.ps1`, `docs/vm-verification-guide.md`).
   - Phase 4.2 DirectWrite/Uniscribe vs. HarfBuzz HTML comparison generator (`scripts/generate_rendering_comparison.py`).
-  - Phase 4.5 all-users installation design proposal (`docs/adr-014-all-users-install-plan.md`).
+  - Phase 4.5 all-users (`--scope machine`) installation & removal with elevation guard, protected system-font deny list, and `%PROGRAMDATA%` state isolation (`docs/adr-014-all-users-install-plan.md`).
+  - GitHub Actions CI workflow (`.github/workflows/ci.yml`) for Linux and Windows + Pester.
 - **Documentation & Licensing:**
   - User guide, developer guide, release-readiness report, third-party notices, and **MIT License** (`LICENSE`).
 

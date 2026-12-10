@@ -137,6 +137,19 @@ Execute removal:
 khmerfonts remove "Khmer System Noto" --yes
 ```
 
+### Optional: All-Users Scope (`--scope machine`, ADR-014)
+
+Per-user (`--scope user`) is the default. To install or remove custom fonts for all local Windows accounts, run from an **elevated Administrator PowerShell session** with `--scope machine`:
+
+```powershell
+khmerfonts install out\build-report.json --scope machine --yes
+khmerfonts remove "Khmer System Noto" --scope machine --yes
+```
+
+- Machine-scope state is stored separately under `%PROGRAMDATA%\KhmerSystemFonts\`.
+- Non-elevated `--scope machine` calls fail cleanly with `ELEVATION_REQUIRED` (exit code `6`).
+- Protected Windows system fonts (e.g., `Leelawadee UI`, `Khmer UI`, `Segoe UI`) are always rejected (`SYSTEM_FONT_PROTECTED`), and existing files or `HKLM` entries are never overwritten.
+
 ---
 
 ## 7. Backup & Restore
@@ -170,7 +183,8 @@ khmerfonts restore "%LOCALAPPDATA%\KhmerSystemFonts\backups\<timestamp>" --yes
 
 ## 8. Safety Limitations & Troubleshooting
 
-- **Cannot change Windows UI font:** Windows protects `%WINDIR%\Fonts` (`TrustedInstaller`), and `khmerfonts` never writes to `%WINDIR%\Fonts` or `HKLM`. Select your installed custom font inside applications that support font selection.
+- **Cannot change Windows UI font:** Per ADR-001, `khmerfonts` never replaces, overwrites, or modifies Microsoft system fonts (even in elevated `--scope machine` mode). Select your installed custom font inside applications that support font selection.
+- **Exit code `6` (`ELEVATION_REQUIRED`):** `--scope machine` requires an elevated Administrator PowerShell prompt; use the default `--scope user` for non-elevated per-user installation.
 - **Exit code `4` (`SHAPING_DEPENDENCY_MISSING`):** Install `uharfbuzz` via `pip install -e ".[shaping]"`.
 - **Exit code `3` (`RFN_VIOLATION` / `NAME_COLLISION`):** Choose a unique `familyName` that does not collide with Windows fonts or any Reserved Font Name declared by the source font.
 - **Exit code `7` (`INTERRUPTED_OPERATION_PENDING` / `REMOVE_NEEDS_ATTENTION`):** A previous install/remove/restore was interrupted or a font file was locked by a running application. Close applications using the font (or sign out and back in), inspect `%LOCALAPPDATA%\KhmerSystemFonts\journal.json`, and resolve the pending entry before running new operations.
