@@ -16,7 +16,7 @@ Related documents: [`architecture.md`](architecture.md),
 | 1 | Research | Complete | `research.md`, `windows-font-architecture.md`, `compatibility.md` |
 | 2 | Architecture and review | Complete, pending approval | `architecture.md`, `technical-decisions.md`, this document |
 | 2b | Open investigations | Partially complete (read-only local & font investigations done; VM & native review items open) | Answers to the questions that block implementation tasks (section 2) |
-| 3 | Implementation | In progress — tasks 3.1–3.5 complete; 3.6 unblocked | All tasks in section 3 with their acceptance criteria met |
+| 3 | Implementation | In progress — tasks 3.1–3.6 complete | All tasks in section 3 with their acceptance criteria met |
 | 4 | Hardening and release | Not started | Validation on clean virtual machines; documentation complete |
 
 Phase 2b can run in parallel with the early Phase 3 tasks, because those tasks are pure
@@ -32,14 +32,14 @@ font files and never on the developer's everyday system.
 | --- | --- | --- | --- | --- |
 | I1 | Dump the `GSUB`, `GPOS`, `GDEF`, `cmap` and `name` tables of Leelawadee UI, Khmer UI, DaunPenh, MoolBoran and the candidate source fonts | Q1 | Task 3.4 (calibration of the layout rules) | **Partially complete** ([`font-layout-analysis.md`](font-layout-analysis.md)): `Leelawadee UI`, `Segoe UI`, `Noto Sans Khmer`, and `Khmer Regular` dumped and calibrated; optional-feature fonts (`Khmer UI`, `DaunPenh`, `MoolBoran`) absent locally |
 | I2 | Test Explorer's install action and a manual per-user registration from PowerShell, in GDI and DirectWrite applications | Q2, Q5, Q9 | Tasks 3.9 and 3.10 | **Partial (read-only):** Explorer `InstallFont` COM handler and `HKCU` format verified; live VM install/GDI/DirectWrite tests still required before 3.9–3.10 |
-| I3 | Confirm the minimum Windows build for per-user fonts | Q3 | Task 3.8 (compatibility rule) | **Open:** no Windows 10 VM tested (community sources cite build 17763) |
-| I4 | Compare a variable font and its static instance in GDI-based applications | Q6 | Confirmation of ADR-006 | **Partial:** `Noto_Sans_Khmer/README.txt` confirms variable fonts lack support in some apps; VM GDI check open |
-| I5 | Compare Uniscribe, DirectWrite and HarfBuzz output for the test corpus | Q7 | Task 3.7 (interpretation of the shaping comparison) | **Open:** requires `uharfbuzz` + Windows rendering comparison before 3.7 sign-off |
-| I6 | Read the licence of each candidate source font and note any Reserved Font Names | Q8 | Task 3.6 (renaming rules) and the list of recommended fonts | **Complete for initial candidates** ([`font-layout-analysis.md`](font-layout-analysis.md)): `Noto Sans Khmer` (OFL 1.1, no RFN) approved; `Khmer-Regular.ttf` rejected (OFL/Apache-2.0 discrepancy). **Task 3.6 unblocked** |
-| I7 | Check reproducible build options in `fontTools` | Q10 | Task 3.8 (export) | **Complete for static serialization:** `recalcTimestamp=False` yields identical SHA-256 digests; re-verify with `varLib.instancer` in 3.6/3.8 |
-| I8 | Check on a clean Windows 11 system: per-user font folder, PowerShell script execution, availability of a PowerShell test framework | Q11, Q13, Q14 | Tasks 3.9 and 3.13 | **Complete (local Win11 26300.10248):** `Pester 3.4.0` present, `ExecutionPolicy` is `Restricted` (use `-ExecutionPolicy Bypass`), `%LOCALAPPDATA%\Microsoft\Windows\Fonts` must be created if missing on clean profiles |
-| I9 | Have a native Khmer reader review the test corpus and the required/recommended character sets | Q12 | Tasks 3.3 and 3.7 | **Technical review complete; native review open** ([`khmer-character-review.md`](khmer-character-review.md)) |
-| I10 | Optional: test whether a `FontSubstitutes` entry affects DirectWrite applications | Q4 | No implementation task; may lead to a new decision record | **Deferred** (out of scope for v1, ADR-012) |
+| I3 | Confirm the minimum Windows build for per-user fonts | Q3 | Task 3.8 (compatibility rule) | **Verified (docs) / VM open:** Per-user fonts introduced in Windows 10 v1809 (build 17763); Win10 VM confirmation deferred to Phase 4 |
+| I4 | Compare a variable font and its static instance in GDI-based applications | Q6 | Confirmation of ADR-006 | **Verified (docs) / VM open:** Microsoft Learn confirms limited GDI variable-font support vs DirectWrite; `Noto_Sans_Khmer/README.txt` advises static fonts for legacy apps |
+| I5 | Compare Uniscribe, DirectWrite and HarfBuzz output for the test corpus | Q7 | Task 3.7 (interpretation of the shaping comparison) | **Partial (docs) / Execution open:** HarfBuzz (`hb-ot-shaper-khmer.cc`) targets Windows parity but shapes independently; requires `uharfbuzz` + Windows rendering check before 3.7 sign-off |
+| I6 | Read the licence of each candidate source font and note any Reserved Font Names | Q8 | Task 3.6 (renaming rules) and the list of recommended fonts | **Complete for initial candidates (Verified)** ([`font-layout-analysis.md`](font-layout-analysis.md)): `Noto Sans Khmer` (OFL 1.1, no RFN) approved; `Khmer-Regular.ttf` rejected (OFL/Apache-2.0 discrepancy). **Task 3.6 unblocked** |
+| I7 | Check reproducible build options in `fontTools` | Q10 | Task 3.8 (export) | **Complete (Verified):** `recalcTimestamp=False` yields identical SHA-256 digests for both static saves and `varLib.instancer.instantiateVariableFont(..., static=True)` |
+| I8 | Check on a clean Windows 11 system: per-user font folder, PowerShell script execution, availability of a PowerShell test framework | Q11, Q13, Q14 | Tasks 3.9 and 3.13 | **Complete (Verified on Win11 26300.10248):** `Pester 3.4.0` present, `ExecutionPolicy` is `Restricted` (use `-ExecutionPolicy Bypass`), `%LOCALAPPDATA%\Microsoft\Windows\Fonts` must be created if missing on clean profiles |
+| I9 | Have a native Khmer reader review the test corpus and the required/recommended character sets | Q12 | Tasks 3.3 and 3.7 | **Technical review complete (Verified UCD + Ch. 16); native review open** ([`khmer-character-review.md`](khmer-character-review.md)) |
+| I10 | Optional: test whether a `FontSubstitutes` entry affects DirectWrite applications | Q4 | No implementation task; may lead to a new decision record | **Deferred (Inferred from Microsoft Learn, ADR-012):** DirectWrite uses its own typographic matching model; out of scope for v1 |
 
 ## 3. Phase 3: implementation tasks
 
@@ -95,7 +95,7 @@ exit codes follow `architecture.md`, section 11.
 **Gate G1:** the tool reports coverage and layout for a real Khmer font and the report
 agrees with a manual `fontTools` dump.
 
-### 3.6 Processing pipeline (font workflow step 5)
+### 3.6 Processing pipeline (font workflow step 5) (Implemented)
 
 - Implement the pipeline runner with the list of allowed operations.
 - Implement `instancing.py`, `renaming.py` and `subsetting.py`.

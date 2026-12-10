@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Literal
 
 Severity = Literal["error", "warning", "info"]
@@ -277,4 +279,67 @@ class InspectionReport:
             "coverage": self.coverage.to_dict(),
             "layout": self.layout.to_dict(),
             "validation": self.validation.to_dict(),
+        }
+
+
+@dataclass(frozen=True)
+class ProcessSpec:
+    """Input of the processing pipeline (architecture.md, section 7.5).
+
+    ``axes`` pins every design axis of a variable source font. ``keep_scripts``
+    enables optional subsetting (``None`` means no subsetting). ``license_files``
+    are the licence texts that accompany the source font. ``reserved_family_names``
+    extends the built-in list of Windows family names that must not be reused.
+    """
+
+    family_name: str
+    style_name: str = "Regular"
+    axes: Mapping[str, float] | None = None
+    keep_scripts: tuple[str, ...] | None = None
+    license_files: tuple[Path, ...] = ()
+    reserved_family_names: frozenset[str] = frozenset()
+    postscript_family: str | None = None
+    font_number: int | None = None
+
+
+@dataclass(frozen=True)
+class StepRecord:
+    """The changes one pipeline operation made."""
+
+    operation: str
+    changes: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"operation": self.operation, "changes": list(self.changes)}
+
+
+@dataclass(frozen=True)
+class ProcessReport:
+    """Everything the pipeline did to one source font (no timestamps: deterministic)."""
+
+    source_path: str
+    source_sha256: str
+    operations: tuple[str, ...]
+    steps: tuple[StepRecord, ...]
+    license: dict[str, Any]
+    names: dict[str, Any]
+    source_validation: ValidationReport
+    output_validation: ValidationReport
+    output_sha256: str
+    output_glyph_count: int
+    tool_versions: dict[str, str]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "source_path": self.source_path,
+            "source_sha256": self.source_sha256,
+            "operations": list(self.operations),
+            "steps": [step.to_dict() for step in self.steps],
+            "license": self.license,
+            "names": self.names,
+            "source_validation": self.source_validation.to_dict(),
+            "output_validation": self.output_validation.to_dict(),
+            "output_sha256": self.output_sha256,
+            "output_glyph_count": self.output_glyph_count,
+            "tool_versions": dict(self.tool_versions),
         }

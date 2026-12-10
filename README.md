@@ -2,7 +2,7 @@
 
 Python tooling for inspecting, validating, and safely managing Khmer OpenType fonts for Windows 11.
 
-> **Current status:** Phase 3 tasks **3.1–3.5** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, and read-only CLI commands `inspect` and `validate`). Processing, shaping comparison, build/export, and PowerShell Windows management (tasks 3.6+) are not yet implemented.
+> **Current status:** Phase 3 tasks **3.1–3.6** are implemented (package scaffold, JSON configuration loader, Khmer Unicode character sets, font inspection/validation engine, read-only CLI commands `inspect` and `validate`, and the font processing pipeline under `khmerfonts/fontengine/process/`). Shaping comparison, build/export, and PowerShell Windows management (tasks 3.7+) are not yet implemented.
 
 ## Architecture & Constraints
 

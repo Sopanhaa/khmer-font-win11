@@ -25,7 +25,7 @@
 | --- | --- | --- | --- |
 | `U+1780..U+17A2` | Consonants (`KA`..`QA`) | 35 | Essential; all 35 consonants form base & coeng clusters. |
 | `U+17B6..U+17C5` | Dependent vowel signs | 16 | Essential; includes 5 split vowels (`U+17BE..U+17C0`, `U+17C4..U+17C5`). |
-| `U+17C6..U+17D3`, `U+17DD` | Syllable signs | 15 | **Needs native review (see §3):** `U+17C6..U+17D0`, `U+17D2` (`COENG`) are core, whereas `U+17D1` (`VIRIAM`), `U+17D3` (`BATHAMASAT`), and `U+17DD` (`ATTHACAN`) are rare/archaic/Pali-Sanskrit signs. Notably, legacy `Khmer-Regular.ttf` omits `U+17DD`, while `Leelawadee UI` and `Noto Sans Khmer` include all 15. |
+| `U+17C6..U+17D3`, `U+17DD` | Syllable signs | 15 | **Verified (Unicode Ch. 16) + Needs native review:** `U+17C6..U+17D0`, `U+17D2` (`COENG`) are core modern signs. By contrast, Unicode Chapter 16 defines `U+17DD` (`ATTHACAN`) as a *"rarely used, mostly obsolete diacritic sign"*, `U+17D3` (`BATHAMASAT`) as an *"obsolete/historic lunar date sign"* discouraged for modern text processing, and `U+17D1` (`VIRIAM`) as vowel-suppression for Indic/Pali usage. Legacy `Khmer-Regular.ttf` omits `U+17DD`, while `Leelawadee UI` and `Noto Sans Khmer` include all 15. |
 | `U+17E0..U+17E9` | Khmer digits (`0`..`9`) | 10 | Essential for Khmer numerals. |
 | `U+200C`, `U+25CC` | ZWNJ & Dotted Circle | 2 | Essential for Khmer OpenType shaping (`U+200C` suppresses register-shifter ligatures/lowering; `U+25CC` renders invalid clusters). |
 
@@ -34,7 +34,7 @@
 | Range | Group | Count | Technical Assessment |
 | --- | --- | --- | --- |
 | `U+17A5..U+17B3` | Independent vowels | 15 | **Needs native review (see §3):** Several independent vowels (e.g., `U+17A5` ឥ, `U+17A6` ឦ, `U+17A7` ឧ, `U+17AB` ឫ, `U+17AC` ឬ, `U+17AF` ឯ, `U+17B1` ឱ, `U+17B3` ឪ) appear in everyday modern Khmer words, while others (`U+17A8`, `U+17AD`, `U+17AE`, `U+17B2`) are rarer. |
-| `U+17D4..U+17D7`, `U+17D9..U+17DA`, `U+17DC` | Punctuation & signs | 7 | **Needs native review (see §3):** `U+17D4` (`KHAN` ។), `U+17D5` (`BARIYOOSAN` ៕), `U+17D6` (`CAMNUC PII KUUH` ៖), and `U+17D7` (`LEK TOO` ៗ) are everyday Khmer punctuation; `U+17D9`, `U+17DA`, `U+17DC` are specialized/rare. |
+| `U+17D4..U+17D7`, `U+17D9..U+17DA`, `U+17DC` | Punctuation & signs | 7 | **Verified (Unicode Ch. 16) + Needs native review:** Unicode classifies `U+17D7` (`LEK TOO`, `Lm`) as the standard Khmer repetition sign (*maiyamok* equivalent), and `U+17D4` (`KHAN`), `U+17D5` (`BARIYOOSAN`), `U+17D6` (`CAMNUC PII KUUH`) are standard Khmer punctuation; `U+17D9`, `U+17DA`, `U+17DC` are specialized/rare. |
 | `U+17DB` | Currency symbol (`RIEL` ៛) | 1 | **Needs native review:** Common in financial/everyday Khmer text; missing in neither `Leelawadee UI` nor `Noto Sans Khmer`, and even present in `segoeui.ttf`. |
 | `U+200B`, `U+200D` | ZWSP & ZWJ | 2 | `U+200B` is widespread in legacy Khmer documents for word-boundary hints; `U+200D` is documented in the Microsoft guide. Appropriately `recommended`. |
 
@@ -67,4 +67,9 @@ Because character requirements must not be invented without linguistic verificat
 
 ## 4. Impact on Phase 3.6–3.8
 
-- **No blocking defect for Phase 3.6:** Modern recommended source fonts (`Noto Sans Khmer`) pass all `150/150` entries as-is, so `data/khmer-codepoints.json` does not block pipeline implementation (Tasks 3.6–3.8). Any adjustments from native Khmer review can be applied directly to `data/khmer-codepoints.json` without changing validator logic.
+- **No blocking defect for Phase 3.6 (Inferred):** Modern recommended source fonts (`Noto Sans Khmer`) pass all `150/150` entries as-is, so `data/khmer-codepoints.json` does not block pipeline implementation (Tasks 3.6–3.8). Any adjustments from native Khmer review can be applied directly to `data/khmer-codepoints.json` without changing validator logic.
+
+## 5. Primary References
+
+- The Unicode Consortium, *The Unicode Standard — Southeast Asia (Khmer, U+1780–U+17FF)*, Chapter 16 — <https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-16/>
+- Python `unicodedata` (UCD `16.0.0`) and [`data/khmer-codepoints.json`](../data/khmer-codepoints.json)

@@ -93,9 +93,11 @@ Numbers in brackets are `GPOS` `LookupType` values (`2` pair, `4` mark-to-base, 
 
 ## 4. Variable Font & Naming Observations (I1, I6)
 
-- **Leelawadee UI style linking:** `LeelawUI.ttf` (`Regular`, weight 400) and `LeelaUIb.ttf` (`Bold`, weight 700) share `nameID 1 = "Leelawadee UI"` and `nameID 16 = "Leelawadee UI"`. `LeelUIsl.ttf` (`weight = 350`) uses `nameID 1 = "Leelawadee UI Semilight"`, `nameID 2 = "Regular"`, `nameID 16 = "Leelawadee UI"`, `nameID 17 = "Semilight"`. This confirms Windows' 4-member style-linked family naming pattern required for Task 3.6 (`renaming.py`).
-- **Noto Sans Khmer variable axes:** `fvar` defines `wght` (`100.0..400.0..900.0`) and `wdth` (`62.5..100.0..100.0`) with 9 named instances (`Thin` through `Black` at `wdth=100.0`).
-- **Vertical metrics comparison:**
+- **Leelawadee UI style linking (Verified — local `fontTools`):** `LeelawUI.ttf` (`Regular`, weight 400) and `LeelaUIb.ttf` (`Bold`, weight 700) share `nameID 1 = "Leelawadee UI"` and `nameID 16 = "Leelawadee UI"`. `LeelUIsl.ttf` (`weight = 350`) uses `nameID 1 = "Leelawadee UI Semilight"`, `nameID 2 = "Regular"`, `nameID 16 = "Leelawadee UI"`, `nameID 17 = "Semilight"`. This confirms Windows' 4-member style-linked family naming pattern required for Task 3.6 (`renaming.py`). `LeelawUI.ttf` carries 25 Windows `name` language IDs (`platformID=3, platEncID=1`), whereas `NotoSansKhmer-Regular.ttf` carries `(3, 1, 1033)` (`en-US`) only.
+- **OS/2 Khmer Unicode range bit (Verified — local `fontTools`):** `LeelawUI.ttf`, `NotoSansKhmer-Regular.ttf`, and `Khmer-Regular.ttf` all set `ulUnicodeRange3` bit 16 (`0x00010000`, OpenType bit 80 = Khmer).
+- **Noto Sans Khmer variable axes (Verified — local `fontTools`):** `fvar` defines `wght` (`100.0..400.0..900.0`) and `wdth` (`62.5..100.0..100.0`) with 9 named instances (`Thin` through `Black` at `wdth=100.0`).
+- **Variable fonts in GDI vs DirectWrite (Verified — Microsoft Learn & vendor docs):** Microsoft Learn (*OpenType Variable Fonts*, *What's new in DirectWrite*) documents full variable axis control in DirectWrite/Direct2D, while legacy GDI lacks continuous variable-axis comprehension. `Noto_Sans_Khmer/README.txt` independently warns: *"Not all apps support variable fonts, and in those cases you can use the static font files"*, reinforcing ADR-006.
+- **Vertical metrics comparison (Verified — local `fontTools`):**
   - `Leelawadee UI` (`UPM=2048`): `hhea=(2210, -514, 0)`, `typo=(1491, -431, 269)`, `win=(2210, 514)`.
   - `Noto Sans Khmer` (`UPM=1000`): `hhea=(1069, -293, 0)`, `typo=(1069, -293, 0)`, `win=(1155, 707)`.
   - Consistent with ADR-005, no outline scaling is needed or permitted when using Noto Sans Khmer as a complete source font.
@@ -114,6 +116,16 @@ Numbers in brackets are `GPOS` `LookupType` values (`2` pair, `4` mark-to-base, 
 
 ## 6. Reproducible Build Check (I7 / Q10)
 
-Tested in memory (`io.BytesIO`) on `NotoSansKhmer-Regular.ttf` using `fontTools.ttLib.TTFont(..., recalcTimestamp=False)`:
-- Two consecutive loads and saves produced the exact same SHA-256 digest (`4bed5e2a4fe8c4bf...`).
-- **Requirement for Task 3.8 (`export.py`):** Open and save output fonts with `recalcTimestamp=False` (preserving `head.created` / `head.modified` from the source) and test deterministic output across `varLib.instancer` and `feaLib`/table serialization in Task 3.6/3.8 unit tests.
+Tested in memory (`io.BytesIO`) using `fontTools.ttLib.TTFont(..., recalcTimestamp=False)` (**Verified — local `fontTools`**):
+
+- **Static serialization:** Two consecutive loads and saves of `NotoSansKhmer-Regular.ttf` produced the exact same SHA-256 digest (`4bed5e2a4fe8c4bf...`).
+- **Variable instancing:** Two consecutive runs of `fontTools.varLib.instancer.instantiateVariableFont(..., {"wght": 400, "wdth": 100}, static=True)` on `NotoSansKhmer-VariableFont_wdth,wght.ttf` removed `fvar`, preserved `GSUB`, `GPOS`, and `GDEF`, and produced the exact same SHA-256 digest (`283ce7799dfe619f...`).
+- **Requirement for Task 3.8 (`export.py`):** Open and save output fonts with `recalcTimestamp=False` (preserving `head.created` / `head.modified` from the source) so builds remain deterministic.
+
+## 7. Primary References
+
+- Microsoft Learn, *Developing OpenType Fonts for Khmer Script* — <https://learn.microsoft.com/en-us/typography/script-development/khmer>
+- Microsoft Learn, *OpenType Variable Fonts* — <https://learn.microsoft.com/en-us/windows/win32/directwrite/opentype-variable-fonts>
+- `notofonts/khmer` (`OFL.txt`, `Noto Sans Khmer` v2.004) — <https://github.com/notofonts/khmer>
+- `danhhong/Hanuman` (`OFL.txt` reference) — <https://github.com/danhhong/Hanuman>
+s
