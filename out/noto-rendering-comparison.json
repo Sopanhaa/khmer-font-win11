@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "fontFile": "NotoSansKhmer-VariableFont_wdth,wght.ttf",
+  "familyName": "Noto Sans Khmer",
+  "sha256": "11bf134a57ea20eabcc00150c7d59c056266b45e92f6401f4558d7af6869f8fe",
+  "isVariable": true,
+  "variations": {
+    "wght": 400.0,
+    "wdth": 100.0
+  },
+  "unitsPerEm": 1000,
+  "uharfbuzzVersion": "0.57.0",
+  "corpusName": "khmer-basic",
+  "reviewedByNative": false,
+  "cases": [
+    {
+      "id": "single_consonant",
+      "category": "base",
+      "text": "ក",
+      "codepoints": "U+1780",
+      "notes": "Single base consonant KA",
+      "harfbuzz": {
+        "glyph_count": 1,
+        "glyph_ids": [
+          49
+        ],
+        "clusters": [
+          0
+        ],
+        "total_x_advance": 636,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "pre_base_coeng_ro",
+      "category": "pref",
+      "text": "ត្រី",
+      "codepoints": "U+178F U+17D2 U+179A U+17B8",
+      "notes": "Pre-base coeng RO (pref) reordered before base TA with above-base vowel II",
+      "harfbuzz": {
+        "glyph_count": 3,
+        "glyph_ids": [
+          220,
+          65,
+          109
+        ],
+        "clusters": [
+          0,
+          0,
+          0
+        ],
+        "total_x_advance": 922,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "below_base_coeng",
+      "category": "blwf",
+      "text": "ខ្មែរ",
+      "codepoints": "U+1781 U+17D2 U+1798 U+17C2 U+179A",
+      "notes": "Below-base coeng MO (blwf) with pre-base vowel AE",
+      "harfbuzz": {
+        "glyph_count": 4,
+        "glyph_ids": [
+          132,
+          50,
+          216,
+          78
+        ],
+        "clusters": [
+          0,
+          0,
+          0,
+          4
+        ],
+        "total_x_advance": 1211,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "post_base_coeng",
+      "category": "pstf",
+      "text": "ស្យ",
+      "codepoints": "U+179F U+17D2 U+1799",
+      "notes": "Post-base coeng YO (pstf) with right-side arm",
+      "harfbuzz": {
+        "glyph_count": 2,
+        "glyph_ids": [
+          83,
+          218
+        ],
+        "clusters": [
+          0,
+          0
+        ],
+        "total_x_advance": 1226,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "above_base_robat",
+      "category": "abvf",
+      "text": "ព័ន្ធ",
+      "codepoints": "U+1796 U+17D0 U+1793 U+17D2 U+1792",
+      "notes": "Above-base SAMYOK SANNYA and below-base coeng THO",
+      "harfbuzz": {
+        "glyph_count": 4,
+        "glyph_ids": [
+          74,
+          156,
+          69,
+          208
+        ],
+        "clusters": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "total_x_advance": 1270,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "above_base_robat_sign",
+      "category": "abvf",
+      "text": "ក៌",
+      "codepoints": "U+1780 U+17CC",
+      "notes": "Above-base sign ROBAT (abvf)",
+      "harfbuzz": {
+        "glyph_count": 2,
+        "glyph_ids": [
+          49,
+          148
+        ],
+        "clusters": [
+          0,
+          0
+        ],
+        "total_x_advance": 636,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "split_vowel_oe",
+      "category": "split_vowel",
+      "text": "សើ",
+      "codepoints": "U+179F U+17BE",
+      "notes": "Two-part split vowel OE (U+17BE) decomposing into pre-base and above-base parts",
+      "harfbuzz": {
+        "glyph_count": 3,
+        "glyph_ids": [
+          131,
+          83,
+          109
+        ],
+        "clusters": [
+          0,
+          0,
+          0
+        ],
+        "total_x_advance": 1216,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "split_vowel_au",
+      "category": "split_vowel",
+      "text": "សៅ",
+      "codepoints": "U+179F U+17C5",
+      "notes": "Two-part split vowel AU (U+17C5) decomposing into pre-base and post-base parts",
+      "harfbuzz": {
+        "glyph_count": 2,
+        "glyph_ids": [
+          131,
+          303
+        ],
+        "clusters": [
+          0,
+          0
+        ],
+        "total_x_advance": 1504,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "gpos_above_below_marks",
+      "category": "gpos_mark",
+      "text": "សួស្តី",
+      "codepoints": "U+179F U+17BD U+179F U+17D2 U+178F U+17B8",
+      "notes": "Below-base vowel UA, below-base coeng TA, and above-base vowel II (blwm/abvm)",
+      "harfbuzz": {
+        "glyph_count": 5,
+        "glyph_ids": [
+          83,
+          119,
+          83,
+          204,
+          109
+        ],
+        "clusters": [
+          0,
+          0,
+          2,
+          2,
+          2
+        ],
+        "total_x_advance": 1856,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "register_shifter_zwnj",
+      "category": "zwnj",
+      "text": "ប៉‌ី",
+      "codepoints": "U+1794 U+17C9 U+200C U+17B8",
+      "notes": "Register shifter MUUSIKATOAN with ZWNJ before above-base vowel II",
+      "harfbuzz": {
+        "glyph_count": 4,
+        "glyph_ids": [
+          70,
+          141,
+          3,
+          109
+        ],
+        "clusters": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "total_x_advance": 635,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "double_subscript",
+      "category": "blwf",
+      "text": "ស្ត្រី",
+      "codepoints": "U+179F U+17D2 U+178F U+17D2 U+179A U+17B8",
+      "notes": "Double subscript cluster (coeng TA + coeng RO) with vowel II",
+      "harfbuzz": {
+        "glyph_count": 4,
+        "glyph_ids": [
+          220,
+          83,
+          204,
+          109
+        ],
+        "clusters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "total_x_advance": 1215,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    },
+    {
+      "id": "dotted_circle_invalid",
+      "category": "invalid_cluster",
+      "text": "◌ុ",
+      "codepoints": "U+25CC U+17BB",
+      "notes": "Dotted circle with below-base vowel U",
+      "harfbuzz": {
+        "glyph_count": 2,
+        "glyph_ids": [
+          384,
+          115
+        ],
+        "clusters": [
+          0,
+          0
+        ],
+        "total_x_advance": 635,
+        "has_notdef": false
+      },
+      "review": {
+        "directWriteOk": null,
+        "uniscribeNotepadOk": null,
+        "nativeKhmerOk": null,
+        "reviewerNote": ""
+      }
+    }
+  ]
+}

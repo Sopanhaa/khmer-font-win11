@@ -18,7 +18,7 @@ All notable changes to **Khmer-System-Fonts-Win11** are documented in this file.
 - **Testing & Hardening:**
   - 225 `pytest` tests (unit, real `Noto Sans Khmer v2.004` integration, interrupted-operation crash/Ctrl+C recovery, elevated `--scope machine`, opt-in real Windows `-WhatIf`) and 17 Pester 3.4.0 PowerShell tests.
   - Phase 4.1 clean Windows VM Gate G3 harness (`scripts/verify_gate_g3_vm.ps1`, `docs/vm-verification-guide.md`).
-  - Phase 4.2 DirectWrite/Uniscribe vs. HarfBuzz HTML comparison generator (`scripts/generate_rendering_comparison.py`).
+  - Phase 4.2 DirectWrite/Uniscribe vs. HarfBuzz Markdown + JSON comparison generator (`scripts/generate_rendering_comparison.py`).
   - Phase 4.5 all-users (`--scope machine`) installation & removal with elevation guard, protected system-font deny list, and `%PROGRAMDATA%` state isolation (`docs/adr-014-all-users-install-plan.md`).
   - GitHub Actions CI workflow (`.github/workflows/ci.yml`) for Linux and Windows + Pester.
 - **Documentation & Licensing:**
