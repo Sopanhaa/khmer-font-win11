@@ -123,7 +123,7 @@ function Invoke-CliJson {
         [int]$ExpectedExitCode = 0
     )
     $allArgs = @('-m', 'khmerfonts.cli') + $CliArgs
-    $stdout = & $PythonExe @allArgs 2>&1
+    $stdout = & $PythonExe @allArgs
     $code = $LASTEXITCODE
     $text = ($stdout | ForEach-Object { $_.ToString() }) -join "`n"
     if ($code -ne $ExpectedExitCode) {
@@ -142,8 +142,11 @@ $os = Get-CimInstance -ClassName Win32_OperatingSystem
 $hklmBefore = Get-HklmSnapshotHash
 $winFontsBefore = Get-WinFontsCount
 $statusBefore = Invoke-CliJson -CliArgs @('status', '--family', $FamilyName, '--json')
+if (-not $statusBefore.compatible) {
+    throw "Baseline compatibility check failed for family '$FamilyName'"
+}
 
-Write-Host "[1/8] Baseline captured (OS=$($os.Caption) Build=$($os.BuildNumber), HKLM hash=$($hklmBefore.Substring(0,12))..., WinFonts=$winFontsBefore)"
+Write-Host "[1/8] Baseline captured (OS=$($os.Caption) Build=$($os.BuildNumber), Compatible=$($statusBefore.compatible), HKLM hash=$($hklmBefore.Substring(0,12))..., WinFonts=$winFontsBefore)"
 
 # 2. Create profile & build
 $profileObj = [ordered]@{
@@ -171,17 +174,18 @@ Write-Host "[2/8] Build & HarfBuzz shaping passed ($($buildRes.artifacts.Count) 
 
 # 3. Install dry-run & live install
 $installDry = Invoke-CliJson -CliArgs @('install', $buildReportPath, '--dry-run', '--json')
-if ($installDry.status -ne 'dry_run') {
-    throw "Expected dry_run status, got: $($installDry.status)"
+if ($installDry.status -ne 'what_if') {
+    throw "Expected what_if status, got: $($installDry.status)"
 }
 $installLive = Invoke-CliJson -CliArgs @('install', $buildReportPath, '--yes', '--json')
 if ($installLive.status -ne 'ok') {
     throw "Expected ok install status, got: $($installLive.status)"
 }
-Write-Host "[3/8] Per-user install succeeded ($($installLive.installed_entries.Count) fonts registered in HKCU)"
+$installedEntries = @($installLive.manifest_entries)
+Write-Host "[3/8] Per-user install succeeded ($($installedEntries.Count) fonts registered in HKCU)"
 
 # 4. Verify disk, HKCU, GDI, DirectWrite
-$installedPaths = @($installLive.installed_entries | ForEach-Object { $_.file_path })
+$installedPaths = @($installedEntries | ForEach-Object { $_.file_path })
 foreach ($p in $installedPaths) {
     if (-not (Test-Path -LiteralPath $p)) {
         throw "Installed font missing on disk: $p"
@@ -191,7 +195,7 @@ foreach ($p in $installedPaths) {
     }
 }
 $hkcuProps = Get-ItemProperty -LiteralPath $hkcuFontsKey
-foreach ($entry in $installLive.installed_entries) {
+foreach ($entry in $installedEntries) {
     $regName = $entry.registry_value_name
     if ($null -eq $hkcuProps.PSObject.Properties[$regName]) {
         throw "HKCU registry entry missing: $regName"
@@ -257,6 +261,7 @@ $summary = [ordered]@{
     osVersion             = $os.Version
     osBuildNumber         = [int]$os.BuildNumber
     powershellVersion     = $PSVersionTable.PSVersion.ToString()
+    baselineCompatible    = [bool]$statusBefore.compatible
     sourceFont            = $resolvedSource
     familyName            = $FamilyName
     buildArtifactCount    = $buildRes.artifacts.Count
